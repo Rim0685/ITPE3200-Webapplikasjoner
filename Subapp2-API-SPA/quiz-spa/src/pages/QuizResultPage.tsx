@@ -13,7 +13,7 @@ export const QuizResultPage: React.FC = () => {
       
       {result ? (
         <div style={{ background: '#f9f9f9', padding: '20px', borderRadius: '8px', marginTop: '20px', border: '1px solid #ddd' }}>
-          <h2>Poengsum: {result.score ?? result.Score ?? 'Ikke oppgitt'}</h2>
+          <h2>Poengsum: {result.score ?? result.Score ?? 'Ikke oppgitt'} / {result.maxScore ?? result.MaxScore ?? 'Ikke oppgitt'}</h2>
           <p>{result.feedback ?? result.Feedback ?? 'Takk for din innsending!'}</p>
 
           {/* Viser detaljer per spørsmål hvis det finnes i responsen */}

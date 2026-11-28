@@ -1,7 +1,7 @@
 import type { Quiz } from '../types/quiz';
 import { apiRequest } from './apiClient';
 
-const API_URL = 'http://localhost:5268/api/quizzes';
+const API_URL = 'https://localhost:7262/api/quizzes';
 
 export const quizService = {
   async getQuizzes(search?: string, topic?: string): Promise<Quiz[]> {
@@ -146,7 +146,7 @@ export const quizService = {
 
     console.log("Sender flatt payload til /api/quizattempts:", JSON.stringify(payload));
 
-    const response = await fetch(`http://localhost:5268/api/quizattempts`, {
+    const response = await fetch(`https://localhost:7262/api/quizattempts`, {
       method: 'POST',
       headers: {
         'Authorization': token ? `Bearer ${token}` : '',
