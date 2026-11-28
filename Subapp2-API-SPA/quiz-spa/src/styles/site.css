@@ -450,3 +450,44 @@ label.notes-search:focus-within {
         min-height: 0;
     }
 }
+
+/* Flashcard-study */
+.flashcard-study {
+    max-width: 700px;
+    margin: 24px auto;
+}
+
+.study-card {
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    allign-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.study-card .study-question {
+    max-width: 100px;
+    overFlow-wrap: anywhere;
+}
+
+.flashcard-study .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.study-card .pill,
+.study-card .btn {
+    width: auto;
+    align-self: center;;
+}
+
+.study-card .study-question {
+    width: 100%;
+    max-width: none;
+    text-align: center;
+    margin: 24px auto 32px;
+    width-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
