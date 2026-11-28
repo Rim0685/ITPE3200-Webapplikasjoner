@@ -157,6 +157,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .option-card { border-radius: 8px; }
 .quiz-question img, .image-wrapper, .image-wrapper img { border-radius: 8px; }
 
+/* Cards with the buttons pinned to the bottom */
+.card-fill { display: flex; flex-direction: column; }
+.card-fill > h3:first-child { margin-top: 0; }
+.card-actions { margin-top: auto; padding-top: 12px; }
+
 /* Mobile */
 @media (max-width: 700px) {
     .nav { padding: 12px 16px; }
