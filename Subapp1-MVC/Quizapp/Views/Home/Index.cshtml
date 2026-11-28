@@ -6,15 +6,19 @@
 <p class="muted">Take a quiz, or practice with your own flashcards.</p>
 
 <div class="grid">
-    <div class="card">
+    <div class="card card-fill">
         <h3>Quizzes</h3>
         <p class="muted">Answer questions and see your score.</p>
-        <a asp-controller="Quiz" asp-action="Index" class="btn btn-dark">View quizzes</a>
+        <div class="card-actions">
+            <a asp-controller="Quiz" asp-action="Index" class="btn btn-dark">View quizzes</a>
+        </div>
     </div>
-    <div class="card">
+    <div class="card card-fill">
         <h3>Flashcards</h3>
         <p class="muted">Make your own cards and group them in decks.</p>
-        <a asp-controller="Flashcard" asp-action="Index" class="btn btn-dark">My flashcards</a>
-        <a asp-controller="FlashcardDeck" asp-action="Index" class="btn btn-light">My decks</a>
+        <div class="card-actions">
+            <a asp-controller="Flashcard" asp-action="Index" class="btn btn-dark">My flashcards</a>
+            <a asp-controller="FlashcardDeck" asp-action="Index" class="btn btn-light">My decks</a>
+        </div>
     </div>
 </div>

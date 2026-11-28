@@ -84,81 +84,83 @@ function ProfilePage() {
             <h1>My profile</h1>
             <p className="muted">Change your name or delete your account.</p>
 
-            <div className="form-container">
-                <form onSubmit={handleSave}>
-                    <label htmlFor="email">Email</label>
-                    <input id="email" type="email" value={email} disabled />
+            <div className="profile-grid">
+                <div className="card">
+                    <form onSubmit={handleSave}>
+                        <label htmlFor="email">Email</label>
+                        <input id="email" type="email" value={email} disabled />
 
-                    <label htmlFor="firstName">First name</label>
-                    <input
-                        id="firstName"
-                        type="text"
-                        value={firstName}
-                        maxLength={100}
-                        onChange={(e) => setFirstName(e.target.value)}
-                    />
-
-                    <label htmlFor="lastName">Last name</label>
-                    <input
-                        id="lastName"
-                        type="text"
-                        value={lastName}
-                        maxLength={100}
-                        onChange={(e) => setLastName(e.target.value)}
-                    />
-
-                    {error && <p role="alert">{error}</p>}
-                    {message && <p role="status">{message}</p>}
-
-                    <button type="submit" className="btn btn-dark">
-                        Save
-                    </button>
-                </form>
-            </div>
-
-            <div className="form-container">
-                <h3>Delete account</h3>
-                <p className="muted">
-                    This deletes your account, flashcards, decks and quiz attempts. It
-                    cannot be undone.
-                </p>
-
-                {!showDelete ? (
-                    <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => setShowDelete(true)}
-                    >
-                        Delete my account
-                    </button>
-                ) : (
-                    <form onSubmit={handleDelete}>
-                        <label htmlFor="password">Confirm with your password</label>
+                        <label htmlFor="firstName">First name</label>
                         <input
-                            id="password"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            id="firstName"
+                            type="text"
+                            value={firstName}
+                            maxLength={100}
+                            onChange={(e) => setFirstName(e.target.value)}
                         />
 
-                        {deleteError && <p role="alert">{deleteError}</p>}
+                        <label htmlFor="lastName">Last name</label>
+                        <input
+                            id="lastName"
+                            type="text"
+                            value={lastName}
+                            maxLength={100}
+                            onChange={(e) => setLastName(e.target.value)}
+                        />
 
-                        <button type="submit" className="btn btn-danger">
-                            Delete permanently
-                        </button>
-                        <button
-                            type="button"
-                            className="btn btn-light"
-                            onClick={() => {
-                                setShowDelete(false);
-                                setPassword("");
-                                setDeleteError(null);
-                            }}
-                        >
-                            Cancel
+                        {error && <p role="alert">{error}</p>}
+                        {message && <p role="status">{message}</p>}
+
+                        <button type="submit" className="btn btn-dark">
+                            Save
                         </button>
                     </form>
-                )}
+                </div>
+
+                <div className="card">
+                    <h3>Delete account</h3>
+                    <p className="muted">
+                        This deletes your account, flashcards, decks and quiz attempts.
+                        It cannot be undone.
+                    </p>
+
+                    {!showDelete ? (
+                        <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={() => setShowDelete(true)}
+                        >
+                            Delete my account
+                        </button>
+                    ) : (
+                        <form onSubmit={handleDelete}>
+                            <label htmlFor="password">Confirm with your password</label>
+                            <input
+                                id="password"
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                            />
+
+                            {deleteError && <p role="alert">{deleteError}</p>}
+
+                            <button type="submit" className="btn btn-danger">
+                                Delete permanently
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-light"
+                                onClick={() => {
+                                    setShowDelete(false);
+                                    setPassword("");
+                                    setDeleteError(null);
+                                }}
+                            >
+                                Cancel
+                            </button>
+                        </form>
+                    )}
+                </div>
             </div>
         </div>
     );

@@ -7,25 +7,29 @@ function HomePage() {
             <p className="muted">Take a quiz, or practice with your own flashcards.</p>
 
             <div className="grid">
-                <div className="card">
+                <div className="card card-fill">
                     <h3>Quizzes</h3>
                     <p className="muted">Answer questions and see your score.</p>
-                    <Link to="/quizzes" className="btn btn-dark">
-                        View quizzes
-                    </Link>
+                    <div className="card-actions">
+                        <Link to="/quizzes" className="btn btn-dark">
+                            View quizzes
+                        </Link>
+                    </div>
                 </div>
 
-                <div className="card">
+                <div className="card card-fill">
                     <h3>Flashcards</h3>
                     <p className="muted">
                         Make your own cards and group them in decks.
                     </p>
-                    <Link to="/flashcards" className="btn btn-dark">
-                        My flashcards
-                    </Link>
-                    <Link to="/decks" className="btn btn-light">
-                        My decks
-                    </Link>
+                    <div className="card-actions">
+                        <Link to="/flashcards" className="btn btn-dark">
+                            My flashcards
+                        </Link>
+                        <Link to="/decks" className="btn btn-light">
+                            My decks
+                        </Link>
+                    </div>
                 </div>
             </div>
         </div>
