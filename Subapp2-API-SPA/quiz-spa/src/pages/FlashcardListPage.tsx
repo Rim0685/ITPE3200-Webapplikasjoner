@@ -5,12 +5,14 @@ import { getFlashcards } from "../services/flashcardService";
 import { getDecks } from "../services/flashcardDeckService";
 import FlashcardCard from "../components/flashcards/FlashcardCard";
 import FlashcardForm from "../components/flashcards/FlashcardForm";
+import FlashcardStudy from "../components/flashcards/FlashcardStudy";
 
 function FlashcardListPage() {
     const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [decks, setDecks] = useState<FlashcardDeck[]>([]);
+    const [isStudying, setIsStudying] = useState(false);
 
     useEffect(() => {
         async function loadFlashcards() {
@@ -53,10 +55,33 @@ function FlashcardListPage() {
         return <p>{error}</p>;
     }
 
+    if (isStudying) {
+        return (
+            <div className="container">
+                <h1>Study all flashcards</h1>
+                <FlashcardStudy
+                    flashcards={flashcards}
+                    onClose={() => setIsStudying(false)}
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="container">
             <h1>My Flashcards</h1>
-            <p><Link to="/decks" className="btn btn-light">My decks</Link></p>
+            <p>
+                <Link to="/decks" className="btn btn-light">
+                    My decks
+                </Link>
+                <button 
+                    className="btn btn-dark"
+                    onClick={() => setIsStudying(true)}
+                    disabled={flashcards.length === 0}
+                >
+                    Study all
+                </button>
+            </p>    
 
             {/* Form for creating a new flashcard */}
             <FlashcardForm decks={decks} onFlashcardCreated={refreshFlashcards}/>

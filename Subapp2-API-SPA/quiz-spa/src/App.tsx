@@ -60,14 +60,12 @@ function App() {
           <Route
             path="/flashcards"
             element={
-              localStorage.getItem("token") ? (
+              <ProtectedRoute>
                 <FlashcardListPage />
-              ) : (
-                <Navigate to="/login" replace />
-              )
+              </ProtectedRoute>
             }
           />
-                    <Route
+          <Route
             path="/decks"
             element={
               <ProtectedRoute>

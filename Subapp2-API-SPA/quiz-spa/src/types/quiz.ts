@@ -16,6 +16,7 @@ export interface Question {
 export interface Quiz {
   id: number;
   title: string;
+  topic?: string;
   description: string;
   isSolutionAvailable: boolean;
   lastResult?: number;

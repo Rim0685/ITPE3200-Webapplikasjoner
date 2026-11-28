@@ -1,14 +1,16 @@
 import type { Quiz } from '../types/quiz';
 import { apiRequest } from './apiClient';
 
-//const API_URL = '/api/quizzes';
 const API_URL = 'http://localhost:5268/api/quizzes';
 
 export const quizService = {
-  async getQuizzes(search?: string): Promise<Quiz[]> {
-    const endpoint = search
-      ? `/api/quizzes?search=${encodeURIComponent(search)}`
-      : '/api/quizzes';
+  async getQuizzes(search?: string, topic?: string): Promise<Quiz[]> {
+    const params = new URLSearchParams();
+
+    if (search) params.set('search', search);
+    if (topic) params.set('topic', topic);
+
+    const endpoint = `/api/quizzes?${params.toString()}`;
 
     // apiRequest includes the signed-in user's token.
     const response = await apiRequest(endpoint);
@@ -20,6 +22,7 @@ export const quizService = {
     const data: {
       quizId: number;
       title: string;
+      topic: string;
       description: string;
       attemptCount: number;
       lastScore: number | null;
@@ -31,6 +34,7 @@ export const quizService = {
     return data.map(quiz => ({
       id: quiz.quizId,
       title: quiz.title,
+      topic: quiz.topic,
       description: quiz.description,
       attemptsCount: quiz.attemptCount,
       lastResult: quiz.lastScore ?? undefined,
@@ -55,16 +59,9 @@ export const quizService = {
     return response.json();
   },
 
-  /*async getQuizById(id: number): Promise<Quiz> {
-    const response = await fetch(`${API_URL}/${id}`);
-    if (!response.ok) throw new Error('Kunne ikke hente quizen.');
-    return response.json();
-  },*/
-
   async getQuizById(id: number): Promise<Quiz> {
-    const token = localStorage.getItem('token'); // Bytt 'token' til den faktiske nøkkelen fra Local Storage
-    console.log("Token hentet fra localStorage:", token); // <-- Sjekk hva som dukker opp i konsollen!
-
+    const token = localStorage.getItem('token');
+    
     const response = await fetch(`${API_URL}/${id}/take`, {
       method: 'GET',
       headers: {
@@ -165,41 +162,5 @@ export const quizService = {
     }
     
     return response.json();
-  },
-  /*async submitQuiz(quizId: number, submission: QuizSubmission): Promise<any> {
-    const response = await fetch(`${API_URL}/${quizId}/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(submission),
-    });
-    if (!response.ok) throw new Error('Innsending feilet.');
-    return response.json();
-  },*/
-
-  /*async submitQuiz(submission: QuizSubmission): Promise<any> {
-    const response = await fetch(`${API_URL}/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(submission),
-    });
-    if (!response.ok) throw new Error('Innsending feilet.');
-    return response.json();
-  },*/
-
-  async createQuiz(quiz: Omit<Quiz, 'id'>): Promise<Quiz> {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(quiz),
-    });
-    if (!response.ok) throw new Error('Kunne ikke opprette quiz.');
-    return response.json();
-  },
-
-  async deleteQuiz(id: number): Promise<void> {
-    const response = await fetch(`${API_URL}/${id}`, {
-      method: 'DELETE',
-    });
-    if (!response.ok) throw new Error('Kunne ikke slette quizen.');
   }
 };
