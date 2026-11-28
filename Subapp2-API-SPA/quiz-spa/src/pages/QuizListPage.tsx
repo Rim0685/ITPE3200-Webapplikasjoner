@@ -6,14 +6,23 @@ import { QuizFilters } from '../components/quiz/QuizFilters';
 
 export const QuizListPage: React.FC = () => {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [topics, setTopics] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadQuizzes = async (search?: string) => {
+  const loadQuizzes = async (search?: string, topics?: string) => {
     try {
       setLoading(true);
-      const data = await quizService.getQuizzes(search);
+      const data = await quizService.getQuizzes(search, topics);
       setQuizzes(data);
+      if (!search && !topics) {
+        const availableTopics = data
+          .map(quiz => quiz.topic)
+          .filter((topic): topic is string => !!topic);
+            
+        setTopics([...new Set(availableTopics)].sort());  
+      }
+
       setError(null);
     } catch {
       setError('Could not load the quizzes.');
@@ -26,17 +35,21 @@ export const QuizListPage: React.FC = () => {
     loadQuizzes();
   }, []);
 
-  if (loading) return <div className="container" role="status">Loading quizzes...</div>;
-  if (error) return <div className="container"><p role="alert">{error}</p></div>;
 
   return (
     <div className="container">
         <h1>Quizzes</h1>
         <p className="muted">Pick a quiz and answer the questions.</p>
 
-      <QuizFilters onSearch={(term) => loadQuizzes(term)} />
+      <QuizFilters
+        topics={topics}
+        onSearch={(term, topic) => loadQuizzes(term, topic)} />
 
-      {quizzes.length === 0 ? (
+      {loading ? (
+        <p role="status">Loading quizzes...</p>
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : quizzes.length === 0 ? (
         <p className="muted">No quizzes are available right now.</p>
       ) : (
         <div className="grid">
