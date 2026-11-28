@@ -65,7 +65,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-                    <Route
+          <Route
             path="/decks"
             element={
               <ProtectedRoute>
