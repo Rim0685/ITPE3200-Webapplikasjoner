@@ -69,6 +69,7 @@ namespace QuizApi.Services
             {
                 Front = dto.Front.Trim(),
                 Back = dto.Back.Trim(),
+                DeckId = dto.DeckId,
                 UserId = userId
             };
 
