@@ -27,32 +27,48 @@ namespace QuizApi.Controllers
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
-            var userId = GetUserId();
-            var result = await _evaluationService.EvaluateAndSaveAsync(submission, userId);
-
-            if (result == null)
+            try
             {
-                _logger.LogError("[QuizAttemptsController] Failed to evaluate submission for QuizId {QuizId}.", submission.QuizId);
+                var userId = GetUserId();
+                var result = await _evaluationService.EvaluateAndSaveAsync(submission, userId);
+
+                if (result == null)
+                {
+                    _logger.LogError("[QuizAttemptsController] Failed to evaluate submission for QuizId {QuizId}.", submission.QuizId);
+                    return StatusCode(500, "Could not process quiz submission.");
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[QuizAttemptsController] Failed to submit quiz {QuizId}.", submission.QuizId);
                 return StatusCode(500, "Could not process quiz submission.");
             }
-
-            return Ok(result);
         }
 
         // GET /api/quizattempts/{id}/solution — only returns data once unlocked
         [HttpGet("{id}/solution")]
         public async Task<ActionResult<QuizSolutionDto>> GetSolution(int id)
         {
-            var userId = GetUserId();
-            var solution = await _evaluationService.GetSolutionAsync(id, userId);
-
-            if (solution == null)
+            try
             {
-                _logger.LogWarning("[QuizAttemptsController] Solution not available for QuizAttempt {Id}, UserId {UserId}.", id, userId);
-                return StatusCode(StatusCodes.Status403Forbidden, "Solution is not unlocked yet.");
-            }
+                var userId = GetUserId();
+                var solution = await _evaluationService.GetSolutionAsync(id, userId);
 
-            return Ok(solution);
+                if (solution == null)
+                {
+                    _logger.LogWarning("[QuizAttemptsController] Solution not available for QuizAttempt {Id}, UserId {UserId}.", id, userId);
+                    return StatusCode(StatusCodes.Status403Forbidden, "Solution is not unlocked yet.");
+                }
+
+                return Ok(solution);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[QuizAttemptsController] Failed to load the solution for QuizAttempt {Id}.", id);
+                return StatusCode(500, "Could not load the solution.");
+            }
         }
 
         // Reads the user's ID from the token. [Authorize] guarantees that a user exists.
