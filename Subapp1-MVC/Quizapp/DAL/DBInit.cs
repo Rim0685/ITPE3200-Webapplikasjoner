@@ -128,12 +128,12 @@ namespace Quizapp.DAL
                             new AnswerOption 
                             { 
                                 AnswerText = "Use case diagram", 
-                                IsCorrect = false 
+                                IsCorrect = true 
                                 },
                             new AnswerOption 
                             { 
                                 AnswerText = "Sequence diagram", 
-                                IsCorrect = true 
+                                IsCorrect = false 
                                 }
                         }
                     },
@@ -154,12 +154,12 @@ namespace Quizapp.DAL
                             new AnswerOption 
                             { 
                                 AnswerText = "Use case diagram", 
-                                IsCorrect = true 
+                                IsCorrect = false 
                                 },
                             new AnswerOption 
                             { 
                                 AnswerText = "Sequence diagram", 
-                                IsCorrect = false 
+                                IsCorrect = true 
                                 },
                             new AnswerOption 
                             { 
