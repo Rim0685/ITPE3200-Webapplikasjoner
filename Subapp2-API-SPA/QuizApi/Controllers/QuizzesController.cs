@@ -32,102 +32,126 @@ namespace QuizApi.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<QuizDto>>> GetAll([FromQuery] string? search, [FromQuery] string? topic)
         {
-            var quizzes = await _quizRepository.GetAllAsync();
-
-            if (!string.IsNullOrWhiteSpace(search))
+            try
             {
-                quizzes = quizzes.Where(q =>
-                    q.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                    q.Description.Contains(search, StringComparison.OrdinalIgnoreCase));
-            }
+                var quizzes = await _quizRepository.GetAllAsync();
 
-            if (!string.IsNullOrWhiteSpace(topic))
-            {
-                quizzes = quizzes.Where(q => q.Topic.Equals(topic, StringComparison.OrdinalIgnoreCase));
-            }
-
-            var userId = GetUserId();
-            var result = new List<QuizDto>();
-
-            foreach (var quiz in quizzes)
-            {
-                var latest = await _quizAttemptRepository.GetLatestAsync(quiz.QuizId, userId);
-                var attemptCount = await _quizAttemptRepository.CountAsync(quiz.QuizId, userId);
-                bool perfectFirstAttempt = attemptCount == 1 && latest != null && latest.Score == latest.MaxScore;
-
-                result.Add(new QuizDto
+                if (!string.IsNullOrWhiteSpace(search))
                 {
-                    QuizId = quiz.QuizId,
-                    Title = quiz.Title,
-                    Topic = quiz.Topic,
-                    Description = quiz.Description,
-                    QuestionCount = quiz.QuizQuestions.Count,
-                    LastAttemptId = latest?.QuizAttemptId,
-                    LastScore = latest?.Score,
-                    LastMaxScore = latest?.MaxScore,
-                    AttemptCount = attemptCount,
-                    IsSolutionUnlocked = attemptCount >= 2 || perfectFirstAttempt
-                });
-            }
+                    quizzes = quizzes.Where(q =>
+                        q.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                        q.Description.Contains(search, StringComparison.OrdinalIgnoreCase));
+                }
 
-            return Ok(result);
+                if (!string.IsNullOrWhiteSpace(topic))
+                {
+                    quizzes = quizzes.Where(q => q.Topic.Equals(topic, StringComparison.OrdinalIgnoreCase));
+                }
+
+                var userId = GetUserId();
+                var result = new List<QuizDto>();
+
+                foreach (var quiz in quizzes)
+                {
+                    var latest = await _quizAttemptRepository.GetLatestAsync(quiz.QuizId, userId);
+                    var attemptCount = await _quizAttemptRepository.CountAsync(quiz.QuizId, userId);
+                    bool perfectFirstAttempt = attemptCount == 1 && latest != null && latest.Score == latest.MaxScore;
+
+                    result.Add(new QuizDto
+                    {
+                        QuizId = quiz.QuizId,
+                        Title = quiz.Title,
+                        Topic = quiz.Topic,
+                        Description = quiz.Description,
+                        QuestionCount = quiz.QuizQuestions.Count,
+                        LastAttemptId = latest?.QuizAttemptId,
+                        LastScore = latest?.Score,
+                        LastMaxScore = latest?.MaxScore,
+                        AttemptCount = attemptCount,
+                        IsSolutionUnlocked = attemptCount >= 2 || perfectFirstAttempt
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[QuizzesController] Failed to load quizzes.");
+                return StatusCode(500, "Could not load the quizzes.");
+            }
         }
 
         [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<QuizDto>> GetById(int id)
         {
-            var quiz = await _quizRepository.GetByIdAsync(id);
-            if (quiz == null)
+            try
             {
-                _logger.LogWarning("[QuizzesController] Quiz {Id} not found.", id);
-                return NotFound();
-            }
+                var quiz = await _quizRepository.GetByIdAsync(id);
+                if (quiz == null)
+                {
+                    _logger.LogWarning("[QuizzesController] Quiz {Id} not found.", id);
+                    return NotFound();
+                }
 
-            return Ok(new QuizDto
+                return Ok(new QuizDto
+                {
+                    QuizId = quiz.QuizId,
+                    Title = quiz.Title,
+                    Topic = quiz.Topic,
+                    Description = quiz.Description,
+                    QuestionCount = quiz.QuizQuestions.Count
+                });
+            }
+            catch (Exception ex)
             {
-                QuizId = quiz.QuizId,
-                Title = quiz.Title,
-                Topic = quiz.Topic,
-                Description = quiz.Description,
-                QuestionCount = quiz.QuizQuestions.Count
-            });
+                _logger.LogError(ex, "[QuizzesController] Failed to load quiz {Id}.", id);
+                return StatusCode(500, "Could not load the quiz.");
+            }
         }
 
         // GET /api/quizzes/{id}/take, safe version, no correct answers.
         [HttpGet("{id}/take")]
         public async Task<ActionResult<QuizTakeDto>> GetForTaking(int id)
         {
-            var quiz = await _quizRepository.GetByIdAsync(id);
-            if (quiz == null)
+            try
             {
-                _logger.LogWarning("[QuizzesController] Quiz {Id} not found for taking.", id);
-                return NotFound();
-            }
+                var quiz = await _quizRepository.GetByIdAsync(id);
+                if (quiz == null)
+                {
+                    _logger.LogWarning("[QuizzesController] Quiz {Id} not found for taking.", id);
+                    return NotFound();
+                }
 
-            var dto = new QuizTakeDto
-            {
-                QuizId = quiz.QuizId,
-                Title = quiz.Title,
-                Questions = quiz.QuizQuestions
-                    .OrderBy(qq => qq.Order)
-                    .Where(qq => qq.Question != null)
-                    .Select(qq => new QuestionTakeDto
-                    {
-                        QuestionId = qq.Question!.QuestionId,
-                        Text = qq.Question.Text,
-                        AllowMultipleAnswers = qq.Question.AllowMultipleAnswers,
-                        ImageUrl = qq.Question.ImageUrl,
-                        AnswerOptions = qq.Question.AnswerOptions.Select(o => new AnswerOptionDto
+                var dto = new QuizTakeDto
+                {
+                    QuizId = quiz.QuizId,
+                    Title = quiz.Title,
+                    Questions = quiz.QuizQuestions
+                        .OrderBy(qq => qq.Order)
+                        .Where(qq => qq.Question != null)
+                        .Select(qq => new QuestionTakeDto
                         {
-                            AnswerOptionId = o.AnswerOptionId,
-                            Text = o.Text,
-                            ImageUrl = o.ImageUrl
+                            QuestionId = qq.Question!.QuestionId,
+                            Text = qq.Question.Text,
+                            AllowMultipleAnswers = qq.Question.AllowMultipleAnswers,
+                            ImageUrl = qq.Question.ImageUrl,
+                            AnswerOptions = qq.Question.AnswerOptions.Select(o => new AnswerOptionDto
+                            {
+                                AnswerOptionId = o.AnswerOptionId,
+                                Text = o.Text,
+                                ImageUrl = o.ImageUrl
+                            }).ToList()
                         }).ToList()
-                    }).ToList()
-            };
+                };
 
-            return Ok(dto);
+                return Ok(dto);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[QuizzesController] Failed to load quiz {Id} for taking.", id);
+                return StatusCode(500, "Could not load the quiz.");
+            }
         }
 
         // Reads the user's ID from the token. A visitor who is not logged in
