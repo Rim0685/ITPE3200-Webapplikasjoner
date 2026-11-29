@@ -302,3 +302,6 @@
   border-radius: 14px;
   margin: 8px 0 16px;
 }
+
+/* The answer options are labels, so the global label margin is removed */
+label.answer-option { margin: 0; }

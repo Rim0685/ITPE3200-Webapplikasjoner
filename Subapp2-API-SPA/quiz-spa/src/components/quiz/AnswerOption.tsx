@@ -8,20 +8,15 @@ interface Props {
   onSelect: (optionId: number) => void;
 }
 
+// The whole row is a label, so clicking the text also selects the option
+// and screen readers read the text as the name of the input.
 export const AnswerOption: React.FC<Props> = ({ option, isMultipleChoice, isSelected, onSelect }) => {
   return (
-    <div
-      className={`answer-option ${isSelected ? 'selected' : ''}`}
-      onClick={() => onSelect(option.id)}
-    >
+    <label className={`answer-option ${isSelected ? 'selected' : ''}`}>
       <input
         type={isMultipleChoice ? 'checkbox' : 'radio'}
         checked={isSelected}
-        onChange={(e) => {
-          e.stopPropagation();
-          onSelect(option.id);
-        }}
-        onClick={(e) => e.stopPropagation()}
+        onChange={() => onSelect(option.id)}
       />
 
       <span>{option.text}</span>
@@ -31,10 +26,10 @@ export const AnswerOption: React.FC<Props> = ({ option, isMultipleChoice, isSele
           <img
             className="answer-image"
             src={option.imageUrl}
-            alt="Answer option"
+            alt={option.text || 'Answer option'}
           />
         </div>
       )}
-    </div>
+    </label>
   );
 };
