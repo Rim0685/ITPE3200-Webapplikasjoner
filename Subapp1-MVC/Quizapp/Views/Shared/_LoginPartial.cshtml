@@ -1,26 +1,20 @@
 @* The Shared folder contains views reused across multiple pages. *@
-@* This partial displays account navigation and the user's display name. *@
+@* This partial displays the account links in the navigation bar. *@
 
 @using Microsoft.AspNetCore.Identity
 @using Quizapp.Models
 
 @inject SignInManager<ApplicationUser> SignInManager
-@inject UserManager<ApplicationUser> UserManager
 
 @if (SignInManager.IsSignedIn(User))
 {
-    var currentUser = await UserManager.GetUserAsync(User);
+    // Marks the profile link as active when the user is on the profile page.
+    var onProfile = ViewContext.RouteData.Values["controller"]?.ToString() == "Profile";
 
-    var displayName = string.IsNullOrWhiteSpace(currentUser?.DisplayName)
-        ? "user"
-        : currentUser.DisplayName;
-
-    <a asp-controller="Profile" asp-action="Index">
-        Hello, @displayName!
-    </a>
-
-    <a asp-controller="Profile" asp-action="Index">
-        My profile
+    <a asp-controller="Profile" asp-action="Index"
+       class="@(onProfile ? "active" : "")"
+       aria-current="@(onProfile ? "page" : null)">
+        Profile
     </a>
 
     <form asp-controller="Account" asp-action="Logout" method="post">
