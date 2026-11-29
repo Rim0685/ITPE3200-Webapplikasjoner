@@ -18,20 +18,27 @@
     <link rel="stylesheet" href="~/css/site.css" />
 </head>
 <body>
+    @{
+        // Finds the page the user is on, so its link can be marked as active.
+        var current = ViewContext.RouteData.Values["controller"]?.ToString();
+        string Active(string controller) => current == controller ? "active" : "";
+        string? Page(string controller) => current == controller ? "page" : null;
+    }
+
     @* Displays the navigation bar on every page. *@
     <nav class="nav">
         <a class="logo"
-        asp-controller="Home"
-        asp-action="Index">
+           asp-controller="Home"
+           asp-action="Index">
             quizapp
         </a>
 
         <div>
-            <a asp-controller="Home" asp-action="Index">Home</a>
-            <a asp-controller="Quiz" asp-action="Index">Quizzes</a>
-            <a asp-controller="Flashcard" asp-action="Index">Flashcards</a>
-            <a asp-controller="FlashcardDeck" asp-action="Index">Decks</a>
-            <a asp-controller="StudyNote" asp-action="Index">Study notes</a>
+            <a asp-controller="Home" asp-action="Index" class="@Active("Home")" aria-current="@Page("Home")">Home</a>
+            <a asp-controller="Quiz" asp-action="Index" class="@Active("Quiz")" aria-current="@Page("Quiz")">Quizzes</a>
+            <a asp-controller="Flashcard" asp-action="Index" class="@Active("Flashcard")" aria-current="@Page("Flashcard")">Flashcards</a>
+            <a asp-controller="FlashcardDeck" asp-action="Index" class="@Active("FlashcardDeck")" aria-current="@Page("FlashcardDeck")">Decks</a>
+            <a asp-controller="StudyNote" asp-action="Index" class="@Active("StudyNote")" aria-current="@Page("StudyNote")">Study notes</a>
 
             <partial name="_LoginPartial" />
         </div>
