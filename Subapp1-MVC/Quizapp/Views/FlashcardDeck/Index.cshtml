@@ -6,9 +6,9 @@
 
 <h1>Your <span class="highlight">decks</span></h1>
 
-@if (TempData["Success"] != null)
+@if (TempData["SuccessMessage"] is string successMessage)
 {
-    <p class="muted">@TempData["Success"]</p>
+    <p class="muted" role="status">@successMessage</p>
 }
 
 <p>
