@@ -32,7 +32,14 @@ export async function register(
     });
 
     if (!response.ok) {
-        throw new Error("Registration failed");
+        const problem = await response.json().catch(() => null);
+
+        // The API sends { errors: { Code: ["message", ...] } }
+        const messages = Object.values(problem?.errors ?? {}).flat();
+
+        throw new Error(
+            messages.length > 0 ? messages.join(" ") : "Registration failed"
+        );
     }
 }
 

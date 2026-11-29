@@ -25,8 +25,8 @@ function RegisterPage() {
         try {
             await register(email, password);
             setSuccess("Registration successful! You can now log in.");
-        } catch {
-            setError("Registration failed");
+        }   catch (err) {
+            setError(err instanceof Error ? err.message : "Registration failed");
         }
     };
 
