@@ -31,6 +31,16 @@ function HomePage() {
                         </Link>
                     </div>
                 </div>
+
+                <div className="card card-fill">
+                    <h3>Study notes</h3>
+                    <p className="muted">Write down what you learn and keep it in one place.</p>
+                    <div className="card-actions">
+                        <Link to="/notes" className="btn btn-dark">
+                            My notes
+                        </Link>
+                    </div>
+                </div>
             </div>
         </div>
     );
