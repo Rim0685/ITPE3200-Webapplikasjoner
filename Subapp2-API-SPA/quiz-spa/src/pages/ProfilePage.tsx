@@ -17,6 +17,9 @@ import type { Flashcard } from "../types/flashcards";
 import type { StudyNote } from "../types/studyNotes";
 import { formatDateTime } from "../components/studynotes/formatDate";
 
+// How many flashcards and notes are listed here. The rest are on their own pages.
+const PREVIEW_LIMIT = 5;
+
 // Shows whole numbers without decimals, e.g. 3 or 2.5.
 function formatPoints(value: number): string {
     return Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -236,6 +239,7 @@ function ProfilePage() {
             <div className="card">
                 <h2>My flashcards</h2>
 
+                {/* Creating, editing and deleting is done on the flashcards page */}
                 <Link to="/flashcards" className="btn btn-dark">
                     Manage flashcards
                 </Link>
@@ -243,17 +247,26 @@ function ProfilePage() {
                 {flashcards.length === 0 ? (
                     <p>You have not created any flashcards yet.</p>
                 ) : (
-                    <ul>
-                        {flashcards.map((card) => (
-                            <li key={card.flashcardId}>{card.front}</li>
-                        ))}
-                    </ul>
+                    <>
+                        <ul>
+                            {flashcards.slice(0, PREVIEW_LIMIT).map((card) => (
+                                <li key={card.flashcardId}>{card.front}</li>
+                            ))}
+                        </ul>
+
+                        {flashcards.length > PREVIEW_LIMIT && (
+                            <p className="muted">
+                                Showing {PREVIEW_LIMIT} of {flashcards.length} flashcards.
+                            </p>
+                        )}
+                    </>
                 )}
             </div>
 
             <div className="card">
                 <h2>My study notes</h2>
 
+                {/* Creating, editing and deleting is done on the study notes page */}
                 <Link to="/notes" className="btn btn-dark">
                     Manage study notes
                 </Link>
@@ -261,16 +274,24 @@ function ProfilePage() {
                 {notes.length === 0 ? (
                     <p>You have not created any study notes yet.</p>
                 ) : (
-                    <ul>
-                        {notes.map((note) => (
-                            <li key={note.studyNoteId}>
-                                <Link to={`/notes/${note.studyNoteId}`}>{note.title}</Link>
-                                <p className="muted">
-                                    Created: {formatDateTime(note.createdAt)}
-                                </p>
-                            </li>
-                        ))}
-                    </ul>
+                    <>
+                        <ul>
+                            {notes.slice(0, PREVIEW_LIMIT).map((note) => (
+                                <li key={note.studyNoteId}>
+                                    <Link to={`/notes/${note.studyNoteId}`}>{note.title}</Link>
+                                    <span className="muted">
+                                        {" "}– {formatDateTime(note.createdAt)}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+
+                        {notes.length > PREVIEW_LIMIT && (
+                            <p className="muted">
+                                Showing {PREVIEW_LIMIT} of {notes.length} study notes.
+                            </p>
+                        )}
+                    </>
                 )}
             </div>
 
