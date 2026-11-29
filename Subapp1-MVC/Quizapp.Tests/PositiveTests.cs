@@ -135,7 +135,7 @@ public class PositiveTests
 
     // Test 3: Checks that a valid flashcard deck can be created and saved.
     [Fact]
-    public async Task CreateFlashcardDeck_ValidNote_ReturnsTrue()
+    public async Task CreateFlashcardDeck_ValidDeck_ReturnsTrue()
     {
         // Arrange: Set up the test database, repository, and flashcard deck.
         var options = new DbContextOptionsBuilder<QuizDbContext>()

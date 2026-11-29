@@ -10,112 +10,134 @@ namespace Subapp1_MVC.Tests
 {
     public class NegativeTests
     {
-        // Test 1: Verifies that Index() returns status code 500 when the repository returns null
+        // Checks that a repository failure returns status code 500.
         [Fact]
         public async Task Index_WhenQuizzesIsNull_ReturnsStatusCode500()
         {
-            // Arrange: Creates mocks for the repository and logger, and forces GetAll() to return null
-            var mockRepo = Substitute.For<IQuizRepository>();
-            var mockLogger = Substitute.For<ILogger<QuizController>>();
+            // Arrange
+            var repository = Substitute.For<IQuizRepository>();
+            var logger = Substitute.For<ILogger<QuizController>>();
 
-            mockRepo.GetAll().Returns(Task.FromResult<IEnumerable<Quiz>>(null!));
+            repository.GetAll()
+                .Returns(Task.FromResult<IEnumerable<Quiz>?>(null));
 
-            var controller = new QuizController(mockRepo, mockLogger);
+            var controller = new QuizController(repository, logger);
 
-            // Act: Calls Index() on the controller
+            // Act
             var result = await controller.Index();
 
-            // Assert:   Confirms the result is an ObjectResult with status code 500
-            var statusCodeResult = Assert.IsType<ObjectResult>(result);
-            Assert.Equal(500, statusCodeResult.StatusCode);
+            // Assert
+            var error = Assert.IsType<ObjectResult>(result);
+            Assert.Equal(500, error.StatusCode);
         }
 
-        // Test 2: Verifies that Details() returns NotFound with an error message when quiz ID 99 does not exist
+        // Checks that a missing quiz cannot be displayed.
         [Fact]
         public async Task Details_WhenQuizNotFound_ReturnsNotFound()
         {
-            // Arrange:Simulates that quiz ID 99 is not found in the database (returns null)
-            var mockRepo = Substitute.For<IQuizRepository>();
-            var mockLogger = Substitute.For<ILogger<QuizController>>();
+            // Arrange
+            var repository = Substitute.For<IQuizRepository>();
+            var logger = Substitute.For<ILogger<QuizController>>();
 
-            mockRepo.GetQuizById(99).Returns(Task.FromResult<Quiz>(null!));
+            repository.GetQuizById(99)
+                .Returns(Task.FromResult<Quiz?>(null));
 
-            var controller = new QuizController(mockRepo, mockLogger);
+            var controller = new QuizController(repository, logger);
 
-            // Act: Requests details for quiz 99
+            // Act
             var result = await controller.Details(99);
 
-            // Assert: Confirms the controller returns a NotFoundObjectResult with the expected message
-            var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
-            Assert.Equal("The quiz was not found.", notFoundResult.Value);
+            // Assert
+            var error = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.Equal("The quiz was not found.", error.Value);
         }
 
-        // Test 3: Verifies that Play() returns NotFound with an error message when quiz ID 99 does not exist
+        // Checks that a missing quiz cannot be started.
         [Fact]
         public async Task Play_WhenQuizNotFound_ReturnsNotFound()
         {
-            // Arrange: Simulates that quiz ID 99 does not exist (returns null)
-            var mockRepo = Substitute.For<IQuizRepository>();
-            var mockLogger = Substitute.For<ILogger<QuizController>>();
+            // Arrange
+            var repository = Substitute.For<IQuizRepository>();
+            var logger = Substitute.For<ILogger<QuizController>>();
 
-            mockRepo.GetQuizById(99).Returns(Task.FromResult<Quiz>(null!));
+            repository.GetQuizById(99)
+                .Returns(Task.FromResult<Quiz?>(null));
 
-            var controller = new QuizController(mockRepo, mockLogger);
+            var controller = new QuizController(repository, logger);
 
-            // Act: Attempts to start quiz 99
+            // Act
             var result = await controller.Play(99);
 
-            // Assert: Confirms the result is a NotFoundObjectResult with the expected message
-            var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
-            Assert.Equal("The quiz was not found.", notFoundResult.Value);
+            // Assert
+            var error = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.Equal("The quiz was not found.", error.Value);
         }
 
-        // Test 4: Verifies that Index() throws an exception when the database fails ("Database crash")
+        // Checks that an unexpected repository exception propagates.
         [Fact]
-        public async Task Index_WhenDatabaseThrowsException_HandlesOrThrows()
+        public async Task Index_WhenRepositoryThrows_PropagatesException()
         {
-            // Arrange: Simulates GetAll() failing with an exception
-            var mockRepo = Substitute.For<IQuizRepository>();
-            var mockLogger = Substitute.For<ILogger<QuizController>>();
+            // Arrange
+            var repository = Substitute.For<IQuizRepository>();
+            var logger = Substitute.For<ILogger<QuizController>>();
+            var exception = new Exception("Database crash");
 
-            mockRepo.GetAll().Returns(Task.FromException<IEnumerable<Quiz>>(new Exception("Database crash")));
+            repository.GetAll()
+                .Returns(
+                    Task.FromException<IEnumerable<Quiz>?>(exception));
 
-            var controller = new QuizController(mockRepo, mockLogger);
+            var controller = new QuizController(repository, logger);
 
-            // Act & Assert: Verifies that an exception is thrown when Index() is called
-            await Assert.ThrowsAsync<Exception>(async () => await controller.Index());
+            // Act
+            var result = await Assert.ThrowsAsync<Exception>(
+                () => controller.Index());
+
+            // Assert
+            Assert.Same(exception, result);
         }
 
-        // Test 5: Verifies that Details() throws an exception on a database timeout
+        // Checks that an unexpected repository exception propagates.
         [Fact]
-        public async Task Details_WhenDatabaseThrowsException_HandlesOrThrows()
+        public async Task Details_WhenRepositoryThrows_PropagatesException()
         {
-            // Arrange: Simulates a database timeout for any quiz ID
-            var mockRepo = Substitute.For<IQuizRepository>();
-            var mockLogger = Substitute.For<ILogger<QuizController>>();
+            // Arrange
+            var repository = Substitute.For<IQuizRepository>();
+            var logger = Substitute.For<ILogger<QuizController>>();
+            var exception = new Exception("Database timeout");
 
-            mockRepo.GetQuizById(Arg.Any<int>()).Returns(Task.FromException<Quiz>(new Exception("Database timeout")));
+            repository.GetQuizById(Arg.Any<int>())
+                .Returns(Task.FromException<Quiz?>(exception));
 
-            var controller = new QuizController(mockRepo, mockLogger);
+            var controller = new QuizController(repository, logger);
 
-            // Act & Assert: Verifies that an exception is thrown when Details(1) is called
-            await Assert.ThrowsAsync<Exception>(async () => await controller.Details(1));
+            // Act
+            var result = await Assert.ThrowsAsync<Exception>(
+                () => controller.Details(1));
+
+            // Assert
+            Assert.Same(exception, result);
         }
 
-        // Test 6:Verifies that Play() throws an exception when the database connection is lost
+        // Checks that an unexpected repository exception propagates.
         [Fact]
-        public async Task Play_WhenDatabaseThrowsException_HandlesOrThrows()
+        public async Task Play_WhenRepositoryThrows_PropagatesException()
         {
-            // Arrange: Simulates a lost database connection for any quiz ID
-            var mockRepo = Substitute.For<IQuizRepository>();
-            var mockLogger = Substitute.For<ILogger<QuizController>>();
+            // Arrange
+            var repository = Substitute.For<IQuizRepository>();
+            var logger = Substitute.For<ILogger<QuizController>>();
+            var exception = new Exception("Connection lost");
 
-            mockRepo.GetQuizById(Arg.Any<int>()).Returns(Task.FromException<Quiz>(new Exception("Connection lost")));
+            repository.GetQuizById(Arg.Any<int>())
+                .Returns(Task.FromException<Quiz?>(exception));
 
-            var controller = new QuizController(mockRepo, mockLogger);
+            var controller = new QuizController(repository, logger);
 
-            // Act & Assert: Verifies that an exception is thrown when Play(1) is called
-            await Assert.ThrowsAsync<Exception>(async () => await controller.Play(1));
+            // Act
+            var result = await Assert.ThrowsAsync<Exception>(
+                () => controller.Play(1));
+
+            // Assert
+            Assert.Same(exception, result);
         }
     }
 }
