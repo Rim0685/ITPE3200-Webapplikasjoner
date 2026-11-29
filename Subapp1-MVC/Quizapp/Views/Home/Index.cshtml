@@ -13,12 +13,21 @@
             <a asp-controller="Quiz" asp-action="Index" class="btn btn-dark">View quizzes</a>
         </div>
     </div>
+
     <div class="card card-fill">
         <h3>Flashcards</h3>
         <p class="muted">Make your own cards and group them in decks.</p>
         <div class="card-actions">
             <a asp-controller="Flashcard" asp-action="Index" class="btn btn-dark">My flashcards</a>
             <a asp-controller="FlashcardDeck" asp-action="Index" class="btn btn-light">My decks</a>
+        </div>
+    </div>
+
+    <div class="card card-fill">
+        <h3>Study notes</h3>
+        <p class="muted">Write down what you learn and keep it in one place.</p>
+        <div class="card-actions">
+            <a asp-controller="StudyNote" asp-action="Index" class="btn btn-dark">My notes</a>
         </div>
     </div>
 </div>
