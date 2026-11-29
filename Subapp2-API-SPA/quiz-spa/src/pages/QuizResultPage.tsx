@@ -21,21 +21,21 @@ export const QuizResultPage: React.FC = () => {
       {result ? (
         <div className="card">
           <h2>
-            Poengsum:{' '}
-            {result.score ?? result.Score ?? 'Ikke oppgitt'}
+            Score:{' '}
+            {result.score ?? result.Score ?? 'Not available'}
             {' / '}
-            {result.maxScore ?? result.MaxScore ?? 'Ikke oppgitt'}
+            {result.maxScore ?? result.MaxScore ?? 'Not available'}
           </h2>
 
           <p>
             {result.feedback ??
               result.Feedback ??
-              'Takk for din innsending!'}
+              'Thank you for your submission!'}
           </p>
 
           {questionResults.length > 0 && (
             <>
-              <h3>Detaljer per spørsmål:</h3>
+              <h3>Details per question:</h3>
 
               <ul>
                 {questionResults.map((question, index) => {
@@ -49,7 +49,7 @@ export const QuizResultPage: React.FC = () => {
 
                   return (
                     <li key={questionId ?? index}>
-                      Spørsmål {questionId ?? index + 1}:{' '}
+                      Question {questionId ?? index + 1}:{' '}
                       <strong>
                         {isCorrect ? 'Riktig' : 'Feil'}
                       </strong>
@@ -62,14 +62,14 @@ export const QuizResultPage: React.FC = () => {
         </div>
       ) : (
         <p className="muted">
-          Ingen resultatdata funnet. Gå tilbake til oversikten
-          og gjennomfør quizen på nytt.
+          No result data found. Go back to the overview
+          and take the quiz again.
         </p>
       )}
 
       <p>
         <Link to="/quizzes" className="btn btn-light">
-          Tilbake til oversikten
+          Back to the overview
         </Link>
       </p>
     </div>

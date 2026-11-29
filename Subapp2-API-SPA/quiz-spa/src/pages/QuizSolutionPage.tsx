@@ -41,7 +41,7 @@ export function QuizSolutionPage() {
           !Number.isInteger(quizId) || quizId <= 0 ||
           !Number.isInteger(attemptId) || attemptId <= 0
         ) {
-          throw new Error('Ugyldig quiz eller quizforsøk.');
+          throw new Error('Invalid quiz or quiz attempt.');
         }
 
         const [quizData, solutionData] = await Promise.all([
@@ -58,7 +58,7 @@ export function QuizSolutionPage() {
           setError(
             err instanceof Error
               ? err.message
-              : 'Kunne ikke hente fasiten.'
+              : 'Could not load the solution.'
           );
         }
       } finally {
@@ -73,22 +73,22 @@ export function QuizSolutionPage() {
     };
   }, [quizId, attemptId]);
 
-  if (loading) return <p>Laster fasit...</p>;
+  if (loading) return <p>Loading solution...</p>;
 
   if (error) {
     return (
       <div>
         <p role="alert">{error}</p>
-        <Link to="/quizzes">Tilbake til oversikten</Link>
+        <Link to="/quizzes">Back to the overview</Link>
       </div>
     );
   }
 
-  if (!quiz || !solution) return <p>Fant ikke fasiten.</p>;
+  if (!quiz || !solution) return <p>The solution was not found.</p>;
 
   return (
     <div style={{ padding: '20px', maxWidth: '800px', margin: '0 auto' }}>
-      <h1>Fasit: {quiz.title}</h1>
+      <h1>Solution: {quiz.title}</h1>
 
       {solution.questions.map((answer, index) => {
         const question = quiz.questions?.find(
@@ -117,13 +117,13 @@ export function QuizSolutionPage() {
             <h2>{index + 1}. {answer.text || question?.text}</h2>
 
             {!question ? (
-              <p>Svaralternativene for dette spørsmålet kunne ikke hentes.</p>
+              <p>The answer options for this question could not be loaded.</p>
             ) : (
               <>
-                <h3>Ditt svar</h3>
+                <h3>Your answer</h3>
 
                 {selectedOptions.length === 0 ? (
-                  <p>Ikke besvart.</p>
+                  <p>Not answered.</p>
                 ) : (
                   <ul>
                     {selectedOptions.map(option => (
@@ -141,10 +141,10 @@ export function QuizSolutionPage() {
                   </ul>
                 )}
 
-                <h3>Riktige svar</h3>
+                <h3>Correct answers</h3>
 
                 {correctOptions.length === 0 ? (
-                  <p>Ingen riktige svar ble returnert for spørsmålet.</p>
+                  <p>No correct answers were returned for this question.</p>
                 ) : (
                   <ul>
                     {correctOptions.map(option => (
@@ -169,7 +169,7 @@ export function QuizSolutionPage() {
         );
       })}
 
-      <Link to="/quizzes">Tilbake til oversikten</Link>
+      <Link to="/quizzes">Back to the overview</Link>
     </div>
   );
 }

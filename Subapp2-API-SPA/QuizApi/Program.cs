@@ -47,7 +47,7 @@ builder.Services.AddScoped<IStudyNoteRepository, StudyNoteRepository>();
 // Registers the quiz attempt repository for dependency injection.
 builder.Services.AddScoped<IQuizAttemptRepository, QuizAttemptRepository>();
 
-// Registers the quiz evaluation service (scoring and fasit-unlock logic).
+// Registers the quiz evaluation service (scoring and solution-unlock logic).
 builder.Services.AddScoped<IQuizEvaluationService, QuizEvaluationService>();
 
 // Registers the flashcard service (flashcard limit and DTO mapping).

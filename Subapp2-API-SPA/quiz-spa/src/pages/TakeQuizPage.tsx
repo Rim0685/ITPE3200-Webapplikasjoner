@@ -27,7 +27,7 @@ export const TakeQuizPage: React.FC = () => {
 
       if (!Number.isInteger(quizId) || quizId <= 0) {
         if (active) {
-          setError('Ugyldig quiz-ID.');
+          setError('Invalid quiz ID.');
           setLoading(false);
         }
 
@@ -44,7 +44,7 @@ export const TakeQuizPage: React.FC = () => {
         }
       } catch {
         if (active) {
-          setError('Kunne ikke laste inn quizen.');
+          setError('Could not load the quiz.');
         }
       } finally {
         if (active) {
@@ -110,7 +110,7 @@ export const TakeQuizPage: React.FC = () => {
         state: { result },
       });
     } catch {
-      setSubmitError('Innsending feilet. Prøv igjen.');
+      setSubmitError('Submission failed. Please try again.');
     } finally {
       setSubmitting(false);
     }

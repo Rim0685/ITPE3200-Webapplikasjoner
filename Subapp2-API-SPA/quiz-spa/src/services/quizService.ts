@@ -86,7 +86,7 @@ export const quizService = {
     );
 
     if (!response.ok) {
-      throw new Error('Kunne ikke hente quizer.');
+      throw new Error('Could not load the quizzes.');
     }
 
     const data: ApiQuizSummary[] = await response.json();
@@ -111,8 +111,8 @@ export const quizService = {
     if (!response.ok) {
       throw new Error(
         response.status === 403
-          ? 'Fasiten er ikke tilgjengelig for dette forsøket.'
-          : 'Kunne ikke hente fasiten.'
+          ? 'The solution is not available for this attempt.'
+          : 'Could not load the solution.'
       );
     }
 
@@ -125,7 +125,7 @@ export const quizService = {
     );
 
     if (!response.ok) {
-      throw new Error('Kunne ikke hente quizen.');
+      throw new Error('Could not load the quiz.');
     }
 
     const data: ApiQuiz = await response.json();
@@ -177,7 +177,7 @@ export const quizService = {
     });
 
     if (!response.ok) {
-      throw new Error('Innsending feilet. Prøv igjen.');
+      throw new Error('Submission failed. Please try again.');
     }
 
     const result: QuizResult = await response.json();

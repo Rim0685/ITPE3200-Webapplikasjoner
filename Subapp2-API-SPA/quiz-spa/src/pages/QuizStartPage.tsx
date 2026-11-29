@@ -10,7 +10,7 @@ export const QuizStartPage: React.FC = () => {
     quizService.getQuizById(quizId).then(setQuiz).catch(console.error);
   }, []);
 
-  if (!quiz) return <div>Laster...</div>;
+  if (!quiz) return <div>Loading...</div>;
 
   return (
     <div style={{ padding: '20px' }}>
