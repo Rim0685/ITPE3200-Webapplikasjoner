@@ -16,7 +16,7 @@ export const QuizResultPage: React.FC = () => {
 
   return (
     <div className="container">
-      <h1>Quiz Resultater</h1>
+      <h1>Quiz Results</h1>
 
       {result ? (
         <div className="card">
@@ -51,7 +51,7 @@ export const QuizResultPage: React.FC = () => {
                     <li key={questionId ?? index}>
                       Question {questionId ?? index + 1}:{' '}
                       <strong>
-                        {isCorrect ? 'Riktig' : 'Feil'}
+                        {isCorrect ? 'Correct' : 'Wrong'}
                       </strong>
                     </li>
                   );

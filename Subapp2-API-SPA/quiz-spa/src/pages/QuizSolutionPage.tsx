@@ -132,7 +132,7 @@ export function QuizSolutionPage() {
                         {option.imageUrl && (
                           <img
                             src={option.imageUrl}
-                            alt={option.text || 'Valgt bildealternativ'}
+                            alt={option.text || 'Chosen image option'}
                             style={{ display: 'block', maxWidth: '220px' }}
                           />
                         )}
@@ -153,7 +153,7 @@ export function QuizSolutionPage() {
                         {option.imageUrl && (
                           <img
                             src={option.imageUrl}
-                            alt={option.text || 'Riktig bildealternativ'}
+                            alt={option.text || 'Correct image option'}
                             style={{ display: 'block', maxWidth: '220px' }}
                           />
                         )}

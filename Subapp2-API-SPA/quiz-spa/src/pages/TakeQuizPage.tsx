@@ -155,8 +155,6 @@ export const TakeQuizPage: React.FC = () => {
             disabled={submitting}
             style={{ border: 0, padding: 0, margin: 0 }}
           >
-            <legend className="muted">Quiz questions</legend>
-
             {questions.map(question => (
               <QuestionCard
                 key={question.id}
