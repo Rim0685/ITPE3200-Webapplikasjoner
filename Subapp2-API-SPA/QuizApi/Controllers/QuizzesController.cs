@@ -51,10 +51,20 @@ namespace QuizApi.Controllers
                 var userId = GetUserId();
                 var result = new List<QuizDto>();
 
+                // Fetches all of the user's attempts in one query and groups them per quiz,
+                // instead of querying the database once for every quiz (N+1).
+                var attemptsByQuiz = (await _quizAttemptRepository.GetByUserAsync(userId))
+                    .GroupBy(a => a.QuizId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
                 foreach (var quiz in quizzes)
                 {
-                    var latest = await _quizAttemptRepository.GetLatestAsync(quiz.QuizId, userId);
-                    var attemptCount = await _quizAttemptRepository.CountAsync(quiz.QuizId, userId);
+                    var attempts = attemptsByQuiz.GetValueOrDefault(quiz.QuizId) ?? new List<QuizAttempt>();
+                    var latest = attempts
+                        .OrderByDescending(a => a.CompletedAt)
+                        .ThenByDescending(a => a.QuizAttemptId)
+                        .FirstOrDefault();
+                    var attemptCount = attempts.Count;
                     bool perfectFirstAttempt = attemptCount == 1 && latest != null && latest.Score == latest.MaxScore;
 
                     result.Add(new QuizDto
