@@ -107,10 +107,22 @@ namespace QuizApi.Controllers
                     return NotFound(AccountNotFoundMessage);
                 }
 
+                // Uses the same lockout as login, so the password cannot be guessed here instead.
+                if (await _userManager.IsLockedOutAsync(user))
+                {
+                    _logger.LogWarning(
+                        "[ProfileController] Delete attempt on locked user {UserId}.", user.Id);
+
+                    return BadRequest("Too many wrong passwords. Try again in 5 minutes.");
+                }
+
                 // Returns 400 instead of 401, because the token itself is still valid
                 // and the client should not log the user out over a mistyped password.
                 if (!await _userManager.CheckPasswordAsync(user, dto.Password))
                 {
+                    // Counts the failed attempt, and locks the account at the limit.
+                    await _userManager.AccessFailedAsync(user);
+
                     _logger.LogWarning(
                         "[ProfileController] Wrong password when deleting user {UserId}.",
                         user.Id);
