@@ -233,6 +233,8 @@ public class StudyNoteController : Controller
         }
 
         TempData["SuccessMessage"] = "The note has been deleted.";
-        return RedirectToAction("Index", "Profile");
+
+        // Returns to the study notes page, where the notes are managed.
+        return RedirectToAction(nameof(Index));
     }
 }
