@@ -49,3 +49,10 @@ export interface QuizResult {
   QuestionResults?: QuestionResult[];
 }
 
+export interface QuizAttemptSummary {
+  quizAttemptId: number;
+  quizTitle: string;
+  score: number;
+  maxScore: number;
+  completedAt: string;
+}

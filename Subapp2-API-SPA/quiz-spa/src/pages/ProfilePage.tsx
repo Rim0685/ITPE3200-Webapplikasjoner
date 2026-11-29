@@ -1,11 +1,32 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
     deleteAccount,
     getProfile,
     updateProfile,
 } from "../services/profileService";
+import {
+    deleteQuizAttempt,
+    getQuizAttempts,
+} from "../services/quizAttemptService";
+import { getFlashcards } from "../services/flashcardService";
+import { getStudyNotes } from "../services/studyNoteService";
+import type { QuizAttemptSummary } from "../types/quiz";
+import type { Flashcard } from "../types/flashcards";
+import type { StudyNote } from "../types/studyNotes";
+
+// Shows whole numbers without decimals, e.g. 3 or 2.5.
+function formatPoints(value: number): string {
+    return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+// The API stores UTC without a time zone marker, so it is added here.
+function formatUtc(value: string): string {
+    const date = new Date(value.endsWith("Z") ? value : `${value}Z`);
+
+    return `${date.toLocaleString("nb-NO", { timeZone: "UTC" })} UTC`;
+}
 
 function ProfilePage() {
     const navigate = useNavigate();
@@ -13,9 +34,16 @@ function ProfilePage() {
     const [email, setEmail] = useState("");
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
+    const [aboutMe, setAboutMe] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
+
+    // Overview of the user's own content
+    const [attempts, setAttempts] = useState<QuizAttemptSummary[]>([]);
+    const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
+    const [notes, setNotes] = useState<StudyNote[]>([]);
+    const [overviewError, setOverviewError] = useState<string | null>(null);
 
     // Delete account state
     const [showDelete, setShowDelete] = useState(false);
@@ -29,6 +57,7 @@ function ProfilePage() {
                 setEmail(profile.email);
                 setFirstName(profile.firstName);
                 setLastName(profile.lastName);
+                setAboutMe(profile.aboutMe ?? "");
             } catch {
                 setError("Could not load the profile.");
             } finally {
@@ -36,7 +65,25 @@ function ProfilePage() {
             }
         };
 
+        const loadOverview = async () => {
+            try {
+                const [attemptList, cardList, noteList] = await Promise.all([
+                    getQuizAttempts(),
+                    getFlashcards(),
+                    getStudyNotes(),
+                ]);
+                setAttempts(attemptList);
+                setFlashcards(cardList);
+                setNotes(noteList);
+            } catch {
+                setOverviewError(
+                    "Could not load your quiz results, flashcards and study notes."
+                );
+            }
+        };
+
         loadProfile();
+        loadOverview();
     }, []);
 
     const handleSave = async (e: FormEvent) => {
@@ -50,12 +97,28 @@ function ProfilePage() {
         }
 
         try {
-            const profile = await updateProfile(firstName, lastName);
+            const profile = await updateProfile(firstName, lastName, aboutMe);
             setFirstName(profile.firstName);
             setLastName(profile.lastName);
+            setAboutMe(profile.aboutMe ?? "");
             setMessage("Your profile was saved.");
         } catch {
             setError("Could not save the profile.");
+        }
+    };
+
+    const handleDeleteAttempt = async (id: number) => {
+        setOverviewError(null);
+        setMessage(null);
+
+        try {
+            await deleteQuizAttempt(id);
+            setAttempts((current) =>
+                current.filter((a) => a.quizAttemptId !== id)
+            );
+            setMessage("The quiz result was deleted.");
+        } catch {
+            setOverviewError("Could not delete the quiz result.");
         }
     };
 
@@ -65,8 +128,9 @@ function ProfilePage() {
 
         try {
             await deleteAccount(password);
-            // The account is gone, so the token is no longer valid
+            // The account is gone, so the session is no longer valid
             localStorage.removeItem("token");
+            localStorage.removeItem("expiresAt");
             navigate("/register");
         } catch (err) {
             setDeleteError(
@@ -81,86 +145,185 @@ function ProfilePage() {
 
     return (
         <div className="container">
-            <h1>My profile</h1>
-            <p className="muted">Change your name or delete your account.</p>
+            <h1>Profile</h1>
 
-            <div className="profile-grid">
-                <div className="card">
-                    <form onSubmit={handleSave}>
-                        <label htmlFor="email">Email</label>
-                        <input id="email" type="email" value={email} disabled />
+            <div className="card">
+                <h2>Profile information</h2>
 
-                        <label htmlFor="firstName">First name</label>
+                <form onSubmit={handleSave}>
+                    <label htmlFor="email">Email</label>
+                    <input id="email" type="email" value={email} disabled />
+
+                    <label htmlFor="firstName">First name</label>
+                    <input
+                        id="firstName"
+                        type="text"
+                        value={firstName}
+                        maxLength={100}
+                        onChange={(e) => setFirstName(e.target.value)}
+                    />
+
+                    <label htmlFor="lastName">Last name</label>
+                    <input
+                        id="lastName"
+                        type="text"
+                        value={lastName}
+                        maxLength={100}
+                        onChange={(e) => setLastName(e.target.value)}
+                    />
+
+                    <label htmlFor="aboutMe">About me</label>
+                    <textarea
+                        id="aboutMe"
+                        rows={4}
+                        maxLength={500}
+                        value={aboutMe}
+                        onChange={(e) => setAboutMe(e.target.value)}
+                    />
+
+                    {error && <p role="alert">{error}</p>}
+                    {message && <p role="status">{message}</p>}
+
+                    <button type="submit" className="btn btn-dark">
+                        Save profile
+                    </button>
+                </form>
+            </div>
+
+            {overviewError && <p role="alert">{overviewError}</p>}
+
+            <div className="card">
+                <h2>My quiz results</h2>
+
+                {attempts.length === 0 ? (
+                    <p>You have no saved quiz results.</p>
+                ) : (
+                    <>
+                        <p>Deleting a result also removes the answers saved for that attempt.</p>
+
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Quiz</th>
+                                    <th scope="col">Score</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {attempts.map((attempt) => (
+                                    <tr key={attempt.quizAttemptId}>
+                                        <td>{attempt.quizTitle}</td>
+                                        <td>
+                                            {formatPoints(attempt.score)} out of{" "}
+                                            {formatPoints(attempt.maxScore)}
+                                        </td>
+                                        <td>{formatUtc(attempt.completedAt)}</td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                className="btn btn-light"
+                                                aria-label={`Delete result for ${attempt.quizTitle}`}
+                                                onClick={() =>
+                                                    handleDeleteAttempt(attempt.quizAttemptId)
+                                                }
+                                            >
+                                                Delete result
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </>
+                )}
+            </div>
+
+            <div className="card">
+                <h2>My flashcards</h2>
+
+                <Link to="/flashcards" className="btn btn-dark">
+                    Manage flashcards
+                </Link>
+
+                {flashcards.length === 0 ? (
+                    <p>You have not created any flashcards yet.</p>
+                ) : (
+                    <ul>
+                        {flashcards.map((card) => (
+                            <li key={card.flashcardId}>{card.front}</li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+
+            <div className="card">
+                <h2>My study notes</h2>
+
+                <Link to="/notes" className="btn btn-dark">
+                    Manage study notes
+                </Link>
+
+                {notes.length === 0 ? (
+                    <p>You have not created any study notes yet.</p>
+                ) : (
+                    <ul>
+                        {notes.map((note) => (
+                            <li key={note.studyNoteId}>
+                                <strong>{note.title}</strong>
+                                <p className="muted">
+                                    Created: {formatUtc(note.createdAt)}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+
+            <div className="card">
+                <h2>Delete account</h2>
+                <p>
+                    This permanently deletes your account, quiz results, flashcards,
+                    decks and study notes. This cannot be undone.
+                </p>
+
+                {!showDelete ? (
+                    <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => setShowDelete(true)}
+                    >
+                        Delete my account
+                    </button>
+                ) : (
+                    <form onSubmit={handleDelete}>
+                        <label htmlFor="password">Confirm with your password</label>
                         <input
-                            id="firstName"
-                            type="text"
-                            value={firstName}
-                            maxLength={100}
-                            onChange={(e) => setFirstName(e.target.value)}
+                            id="password"
+                            type="password"
+                            value={password}
+                            autoComplete="current-password"
+                            onChange={(e) => setPassword(e.target.value)}
                         />
 
-                        <label htmlFor="lastName">Last name</label>
-                        <input
-                            id="lastName"
-                            type="text"
-                            value={lastName}
-                            maxLength={100}
-                            onChange={(e) => setLastName(e.target.value)}
-                        />
+                        {deleteError && <p role="alert">{deleteError}</p>}
 
-                        {error && <p role="alert">{error}</p>}
-                        {message && <p role="status">{message}</p>}
-
-                        <button type="submit" className="btn btn-dark">
-                            Save
+                        <button type="submit" className="btn btn-danger">
+                            Delete permanently
                         </button>
-                    </form>
-                </div>
-
-                <div className="card">
-                    <h3>Delete account</h3>
-                    <p className="muted">
-                        This deletes your account, flashcards, decks and quiz attempts.
-                        It cannot be undone.
-                    </p>
-
-                    {!showDelete ? (
                         <button
                             type="button"
-                            className="btn btn-danger"
-                            onClick={() => setShowDelete(true)}
+                            className="btn btn-light"
+                            onClick={() => {
+                                setShowDelete(false);
+                                setPassword("");
+                                setDeleteError(null);
+                            }}
                         >
-                            Delete my account
+                            Cancel
                         </button>
-                    ) : (
-                        <form onSubmit={handleDelete}>
-                            <label htmlFor="password">Confirm with your password</label>
-                            <input
-                                id="password"
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                            />
-
-                            {deleteError && <p role="alert">{deleteError}</p>}
-
-                            <button type="submit" className="btn btn-danger">
-                                Delete permanently
-                            </button>
-                            <button
-                                type="button"
-                                className="btn btn-light"
-                                onClick={() => {
-                                    setShowDelete(false);
-                                    setPassword("");
-                                    setDeleteError(null);
-                                }}
-                            >
-                                Cancel
-                            </button>
-                        </form>
-                    )}
-                </div>
+                    </form>
+                )}
             </div>
         </div>
     );
