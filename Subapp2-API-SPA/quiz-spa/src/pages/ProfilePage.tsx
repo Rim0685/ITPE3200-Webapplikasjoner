@@ -15,17 +15,11 @@ import { getStudyNotes } from "../services/studyNoteService";
 import type { QuizAttemptSummary } from "../types/quiz";
 import type { Flashcard } from "../types/flashcards";
 import type { StudyNote } from "../types/studyNotes";
+import { formatDateTime } from "../components/studynotes/formatDate";
 
 // Shows whole numbers without decimals, e.g. 3 or 2.5.
 function formatPoints(value: number): string {
     return Number.isInteger(value) ? String(value) : value.toFixed(2);
-}
-
-// The API stores UTC without a time zone marker, so it is added here.
-function formatUtc(value: string): string {
-    const date = new Date(value.endsWith("Z") ? value : `${value}Z`);
-
-    return `${date.toLocaleString("nb-NO", { timeZone: "UTC" })} UTC`;
 }
 
 function ProfilePage() {
@@ -218,7 +212,7 @@ function ProfilePage() {
                                             {formatPoints(attempt.score)} out of{" "}
                                             {formatPoints(attempt.maxScore)}
                                         </td>
-                                        <td>{formatUtc(attempt.completedAt)}</td>
+                                        <td>{formatDateTime(attempt.completedAt)}</td>
                                         <td>
                                             <button
                                                 type="button"
@@ -270,9 +264,9 @@ function ProfilePage() {
                     <ul>
                         {notes.map((note) => (
                             <li key={note.studyNoteId}>
-                                <strong>{note.title}</strong>
+                                <Link to={`/notes/${note.studyNoteId}`}>{note.title}</Link>
                                 <p className="muted">
-                                    Created: {formatUtc(note.createdAt)}
+                                    Created: {formatDateTime(note.createdAt)}
                                 </p>
                             </li>
                         ))}
