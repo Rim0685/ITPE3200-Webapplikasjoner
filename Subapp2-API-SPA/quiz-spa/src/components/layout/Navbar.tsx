@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { isSessionValid } from "../../services/authService";
 
@@ -6,6 +7,9 @@ function Navbar() {
 
     // Updates the navigation when the route changes.
     useLocation();
+
+    // On narrow screens the links are hidden behind a menu button
+    const [menuOpen, setMenuOpen] = useState(false);
 
     // Checks whether the stored session is still valid
     const isLoggedIn = isSessionValid();
@@ -25,8 +29,23 @@ function Navbar() {
                 quizapp
             </Link>
 
-            {/* NavLink adds the class "active" and aria-current="page" to the link of the current page */}
-            <div className="nav-links">
+            <button
+                type="button"
+                className="btn btn-light nav-toggle"
+                aria-expanded={menuOpen}
+                aria-controls="nav-links"
+                onClick={() => setMenuOpen(!menuOpen)}
+            >
+                Menu
+            </button>
+
+            {/* NavLink adds the class "active" and aria-current="page" to the link of the current page.
+                Clicking a link or the button closes the menu again. */}
+            <div
+                id="nav-links"
+                className={menuOpen ? "nav-links open" : "nav-links"}
+                onClick={() => setMenuOpen(false)}
+            >
                 <NavLink to="/" end>Home</NavLink>
                 <NavLink to="/quizzes">Quizzes</NavLink>
                 <NavLink to="/flashcards">Flashcards</NavLink>
