@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import type { FlashcardDeck } from "../types/flashcards";
 import { createDeck, getDecks } from "../services/flashcardDeckService";
 import DeckCard from "../components/flashcards/DeckCard";
@@ -8,6 +9,8 @@ function FlashcardDeckListPage() {
     const [decks, setDecks] = useState<FlashcardDeck[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    // The form for a new deck is hidden until the user clicks the button
+    const [showForm, setShowForm] = useState(false);
 
     useEffect(() => {
         async function loadInitialDecks() {
@@ -44,18 +47,34 @@ function FlashcardDeckListPage() {
         <div className="container">
             <h1>My Decks</h1>
 
-            {/* Form for creating a new deck */}
-            <DeckForm
-                submitLabel="Create deck"
-                resetAfterSubmit
-                onSubmit={async (name, description) => {
-                    await createDeck(name, description || null);
-                    await refreshDecks();
-                }}
-            />
+            <p>
+                <button
+                    type="button"
+                    className="btn btn-light"
+                    onClick={() => setShowForm(!showForm)}
+                >
+                    {showForm ? "Cancel" : "+ New deck"}
+                </button>
+                <Link to="/flashcards" className="btn btn-light">
+                    My flashcards
+                </Link>
+            </p>
+
+            {/* Form for creating a new deck, shown after clicking "+ New deck" */}
+            {showForm && (
+                <DeckForm
+                    submitLabel="Create deck"
+                    resetAfterSubmit
+                    onSubmit={async (name, description) => {
+                        await createDeck(name, description || null);
+                        await refreshDecks();
+                        setShowForm(false);
+                    }}
+                />
+            )}
 
             {decks.length === 0 ? (
-                <p>You have no decks yet.</p>
+                <p className="muted">You have no decks yet. Create your first one!</p>
             ) : (
                 <div className="grid">
                     {decks.map((deck) => (

@@ -13,6 +13,8 @@ function FlashcardListPage() {
     const [error, setError] = useState("");
     const [decks, setDecks] = useState<FlashcardDeck[]>([]);
     const [isStudying, setIsStudying] = useState(false);
+    // The form for a new flashcard is hidden until the user clicks the button
+    const [showForm, setShowForm] = useState(false);
 
     useEffect(() => {
         async function loadFlashcards() {
@@ -33,7 +35,7 @@ function FlashcardListPage() {
         loadFlashcards();
     }, []);
 
-    // Fetch the updated flashcard list after creating a new flashcard
+    // Fetch the updated flashcard list after creating, editing or deleting a flashcard
     const refreshFlashcards = async () => {
         try {
             const [data, deckData] = await Promise.all([
@@ -48,7 +50,7 @@ function FlashcardListPage() {
     };
 
     if (loading) {
-        return <p>Loading flashcards...</p>
+        return <p>Loading flashcards...</p>;
     }
 
     if (error) {
@@ -70,24 +72,43 @@ function FlashcardListPage() {
     return (
         <div className="container">
             <h1>My Flashcards</h1>
+
             <p>
+                <button
+                    type="button"
+                    className="btn btn-light"
+                    onClick={() => setShowForm(!showForm)}
+                >
+                    {showForm ? "Cancel" : "+ New flashcard"}
+                </button>
                 <Link to="/decks" className="btn btn-light">
                     My decks
                 </Link>
-                <button 
+                <button
+                    type="button"
                     className="btn btn-dark"
                     onClick={() => setIsStudying(true)}
                     disabled={flashcards.length === 0}
                 >
                     Study all
                 </button>
-            </p>    
+            </p>
 
-            {/* Form for creating a new flashcard */}
-            <FlashcardForm decks={decks} onFlashcardCreated={refreshFlashcards}/>
+            {/* Form for creating a new flashcard, shown after clicking "+ New flashcard" */}
+            {showForm && (
+                <FlashcardForm
+                    decks={decks}
+                    onFlashcardCreated={async () => {
+                        await refreshFlashcards();
+                        setShowForm(false);
+                    }}
+                />
+            )}
 
             {flashcards.length === 0 ? (
-                <p>You have no flashcards yet.</p>
+                <p className="muted">
+                    You have no flashcards yet. Create your first one!
+                </p>
             ) : (
                 <div className="grid">
                     {flashcards.map((flashcard) => (
