@@ -81,6 +81,9 @@ else
                 @note.CreatedAt.ToNorwegianTime()
             </p>
 
+            @* Short preview of the note. The full text is on the details page. *@
+            <p class="note-preview">@note.Content</p>
+
             <a asp-controller="StudyNote"
                asp-action="Update"
                asp-route-id="@note.StudyNoteId"
