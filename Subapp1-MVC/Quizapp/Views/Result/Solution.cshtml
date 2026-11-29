@@ -1,5 +1,9 @@
 @model Quizapp.ViewModels.SolutionViewModel
 
+@{
+    ViewData["Title"] = "Solution";
+}
+
 <div class="container mt-5">
     <h1 class="mb-4">Solution</h1>
 
@@ -14,6 +18,7 @@
                     <span class="@(q.IsCorrect ? "text-success" : "text-danger")">
                         @q.SelectedAnswerText
                     </span>
+
                     @if (q.IsCorrect)
                     {
                         <span class="badge bg-success ms-2">Correct</span>
