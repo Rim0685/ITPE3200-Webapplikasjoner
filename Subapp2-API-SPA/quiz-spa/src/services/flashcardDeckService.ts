@@ -1,12 +1,6 @@
 import { apiRequest } from "./apiClient";
+import { toError } from "./errorHelper";
 import type { FlashcardDeck } from "../types/flashcards";
-
-// Uses the API's error text (e.g. "deck limit reached") when there is one
-async function toError(response: Response, fallback: string): Promise<Error> {
-    const text = await response.text();
-
-    return new Error(text && !text.startsWith("{") ? text : fallback);
-}
 
 export async function getDecks(): Promise<FlashcardDeck[]> {
     const response = await apiRequest("/api/flashcarddecks");

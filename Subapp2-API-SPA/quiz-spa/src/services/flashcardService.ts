@@ -1,11 +1,12 @@
 import { apiRequest } from "./apiClient";
+import { toError } from "./errorHelper";
 import type { Flashcard } from "../types/flashcards";
 
 export async function getFlashcards(): Promise<Flashcard[]> {
     const response = await apiRequest("/api/flashcards");
 
     if (!response.ok) {
-        throw new Error("Failed to fetch flashcards");
+        throw await toError(response, "Failed to fetch flashcards");
     }
 
     return response.json();
@@ -22,7 +23,7 @@ export async function createFlashcard(
     });
 
     if (!response.ok) {
-        throw new Error("Failed to create flashcard");
+        throw await toError(response, "Failed to create flashcard");
     }
 
     return response.json();
@@ -40,7 +41,7 @@ export async function updateFlashcard(
     });
 
     if (!response.ok) {
-        throw new Error("Failed to update flashcard");
+        throw await toError(response, "Failed to update flashcard");
     }
 }
 
@@ -52,6 +53,6 @@ export async function deleteFlashcard(
     });
 
     if (!response.ok) {
-        throw new Error("Failed to delete flashcard");
-    }    
+        throw await toError(response, "Failed to delete flashcard");
+    }
 }

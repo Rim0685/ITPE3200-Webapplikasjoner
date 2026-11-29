@@ -1,4 +1,5 @@
 import { apiRequest } from "./apiClient";
+import { toError } from "./errorHelper";
 import type { Profile } from "../types/profile";
 
 // GET /api/profile
@@ -37,12 +38,9 @@ export async function deleteAccount(password: string): Promise<void> {
         body: JSON.stringify({ password }),
     });
 
-    // The API returns 400 when the password is wrong
-    if (response.status === 400) {
-        throw new Error("The password is incorrect.");
-    }
-
+    // The API explains the problem, e.g. "The password is incorrect."
+    // or "Too many wrong passwords. Try again in 5 minutes."
     if (!response.ok) {
-        throw new Error("Could not delete the account.");
+        throw await toError(response, "Could not delete the account.");
     }
 }

@@ -4,6 +4,7 @@ import type {
   QuizSubmission,
 } from '../types/quiz';
 import { API_BASE_URL, apiRequest } from './apiClient';
+import { toError } from './errorHelper';
 
 interface ApiQuizSummary {
   quizId: number;
@@ -136,7 +137,6 @@ export const quizService = {
       topic: data.topic,
       description: data.description,
       isSolutionAvailable: data.isSolutionUnlocked ?? false,
-
       questions: data.questions.map(question => ({
         id: question.questionId,
         quizId: data.quizId,
@@ -145,7 +145,6 @@ export const quizService = {
         imageUrl: getImageUrl(
           question.imageUrl ?? question.ImageUrl
         ),
-
         answerOptions: question.answerOptions.map(option => ({
           id: option.answerOptionId,
           text: option.text ?? option.answerText ?? '',
@@ -177,10 +176,15 @@ export const quizService = {
     });
 
     if (!response.ok) {
-      throw new Error('Submission failed. Please try again.');
+      // Shows the API's reason when there is one
+      throw await toError(
+        response,
+        'Submission failed. Please try again.'
+      );
     }
 
     const result: QuizResult = await response.json();
+
     return result;
   },
 };

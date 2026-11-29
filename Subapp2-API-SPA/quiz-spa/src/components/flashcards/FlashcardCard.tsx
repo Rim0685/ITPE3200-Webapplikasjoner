@@ -16,6 +16,8 @@ function FlashcardCard({
 }:  FlashcardCardProps) {
     // Controls whether the edit form is visible
     const [isEditing, setIsEditing] = useState(false);
+    // Shows a message when deleting fails
+    const [error, setError] = useState("");
 
     // Handles deleting a flashcard
     const handleDelete = async () => {
@@ -29,14 +31,20 @@ function FlashcardCard({
             return;
         }
 
+        setError("");
+
         try {
             // Delete the flashcard through the API
             await deleteFlashcard(flashcard.flashcardId);
 
             // Refresh the flashcard list after deletion
             onFlashcardUpdated();
-        } catch {
-            console.error("Failed to delete flashcard");
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Could not delete the flashcard."
+            );
         }
     };
 
@@ -66,6 +74,8 @@ function FlashcardCard({
             >
                 Delete
             </button>
+
+            {error && <p role="alert">{error}</p>}
 
             {/* Show the edit form when the user clicks edit */}
             {isEditing && (

@@ -12,6 +12,8 @@ interface DeckCardProps {
 function DeckCard({ deck, onDeckChanged }: DeckCardProps) {
     // Controls whether the edit form is visible
     const [isEditing, setIsEditing] = useState(false);
+    // Shows a message when deleting fails
+    const [error, setError] = useState("");
 
     const handleDelete = async () => {
         // Deleting a deck also deletes its flashcards, so ask first
@@ -23,11 +25,17 @@ function DeckCard({ deck, onDeckChanged }: DeckCardProps) {
             return;
         }
 
+        setError("");
+
         try {
             await deleteDeck(deck.flashcardDeckId);
             onDeckChanged();
-        } catch {
-            console.error("Failed to delete deck");
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Could not delete the deck."
+            );
         }
     };
 
@@ -58,6 +66,8 @@ function DeckCard({ deck, onDeckChanged }: DeckCardProps) {
             >
                 Delete
             </button>
+
+            {error && <p role="alert">{error}</p>}
 
             {isEditing && (
                 <DeckForm
