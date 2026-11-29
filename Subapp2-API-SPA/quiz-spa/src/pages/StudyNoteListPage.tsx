@@ -41,7 +41,17 @@ function StudyNoteListPage() {
     };
 
     useEffect(() => {
-        loadNotes();
+        async function loadInitialNotes() {
+            try {
+                setNotes(await getStudyNotes());
+            } catch {
+                setError("Could not load study notes.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        loadInitialNotes();
     }, []);
 
     const handleSearch = (e: FormEvent) => {
