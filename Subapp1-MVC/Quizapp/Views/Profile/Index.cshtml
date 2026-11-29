@@ -4,10 +4,10 @@
 @model Quizapp.ViewModels.ProfileViewModel
 
 @{
-    ViewData["Title"] = "My profile";
+    ViewData["Title"] = "Profile";
 }
 
-<h1>My profile</h1>
+<h1>Profile</h1>
 
 @if (TempData["SuccessMessage"] is string message)
 {
@@ -19,6 +19,11 @@
 
     <form asp-controller="Profile" asp-action="Index" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label for="email">Email</label>
+            <input id="email" type="email" value="@Model.Email" disabled />
+        </div>
 
         <div class="mb-3">
             <label asp-for="DisplayName"></label>
@@ -58,7 +63,7 @@
     {
         <p>Deleting a result also removes the answers saved for that attempt.</p>
 
-        <table>
+        <table class="data-table">
             <thead>
                 <tr>
                     <th scope="col">Quiz</th>
@@ -189,6 +194,33 @@
             }
         </ul>
     }
+</section>
+
+<section class="card">
+    <h2>Delete account</h2>
+
+    <p>
+        This permanently deletes your account, quiz results, flashcards,
+        decks and study notes. This cannot be undone.
+    </p>
+
+    @if (TempData["DeleteError"] is string deleteError)
+    {
+        <p role="alert" class="text-danger">@deleteError</p>
+    }
+
+    <form asp-controller="Profile" asp-action="DeleteAccount" method="post">
+        <label for="deletePassword">Confirm with your password</label>
+        <input id="deletePassword"
+               name="password"
+               type="password"
+               autocomplete="current-password"
+               required />
+
+        <button type="submit" class="btn btn-danger">
+            Delete permanently
+        </button>
+    </form>
 </section>
 
 @section Scripts {

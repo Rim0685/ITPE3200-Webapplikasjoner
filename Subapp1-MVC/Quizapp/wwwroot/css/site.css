@@ -178,3 +178,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
     .display-4 { font-size: 48px; }
     .card, .quiz-question { padding: 16px; }
 }
+
+/* Tables (profile overview) */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.data-table th { font-weight: 700; }
+.data-table form { margin: 0; }

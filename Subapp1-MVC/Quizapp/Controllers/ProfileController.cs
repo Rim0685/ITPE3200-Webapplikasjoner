@@ -13,6 +13,7 @@ namespace Quizapp.Controllers
     public class ProfileController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IQuizRepository _quizRepository;
         private readonly IStudyNoteRepository _studyNoteRepository;
         private readonly IFlashcardRepository _flashcardRepository;
@@ -20,12 +21,14 @@ namespace Quizapp.Controllers
 
         public ProfileController(
             UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
             IQuizRepository quizRepository,
             IStudyNoteRepository studyNoteRepository,
             IFlashcardRepository flashcardRepository,
             ILogger<ProfileController> logger)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _quizRepository = quizRepository;
             _studyNoteRepository = studyNoteRepository;
             _flashcardRepository = flashcardRepository;
@@ -47,6 +50,7 @@ namespace Quizapp.Controllers
 
                 var model = new ProfileViewModel
                 {
+                    Email = user.Email,
                     DisplayName = user.DisplayName,
                     FullName = user.FullName,
                     AboutMe = user.AboutMe
@@ -108,6 +112,7 @@ namespace Quizapp.Controllers
                 }
 
                 // Reloads personal content after validation errors.
+                model.Email = user.Email;
                 await LoadOverview(model, user.Id);
 
                 return View(model);
@@ -159,6 +164,80 @@ namespace Quizapp.Controllers
 
                 return StatusCode(
                     500, "The quiz result could not be deleted. Please try again.");
+            }
+        }
+
+        // Permanently deletes the user's account and all personal content.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccount(string password)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                if (user == null)
+                {
+                    return Challenge();
+                }
+
+                // The password must be confirmed before anything is deleted.
+                if (string.IsNullOrWhiteSpace(password)
+                    || !await _userManager.CheckPasswordAsync(user, password))
+                {
+                    _logger.LogWarning(
+                        "Account deletion was rejected: wrong password.");
+
+                    TempData["DeleteError"] = "The password is incorrect.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Quiz attempts and flashcards have no cascade delete in the
+                // database, so they are removed first. Decks and study notes
+                // are removed by cascade when the user is deleted.
+                var attempts = await _quizRepository.GetUserQuizAttempts(user.Id);
+
+                foreach (var attempt in attempts ?? Enumerable.Empty<QuizAttempt>())
+                {
+                    await _quizRepository.DeleteUserQuizAttempt(
+                        attempt.QuizAttemptId, user.Id);
+                }
+
+                var cards = await _flashcardRepository.GetAll(user.Id);
+
+                foreach (var card in cards ?? Enumerable.Empty<Flashcard>())
+                {
+                    await _flashcardRepository.Delete(
+                        card.FlashcardId, user.Id);
+                }
+
+                var result = await _userManager.DeleteAsync(user);
+
+                if (!result.Succeeded)
+                {
+                    _logger.LogError(
+                        "The account could not be deleted: {Errors}",
+                        string.Join(", ", result.Errors.Select(e => e.Description)));
+
+                    TempData["DeleteError"] =
+                        "The account could not be deleted. Please try again.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                await _signInManager.SignOutAsync();
+
+                _logger.LogInformation("A user account was deleted.");
+
+                return RedirectToAction("Index", "Home");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred deleting the account.");
+
+                return StatusCode(
+                    500, "The account could not be deleted. Please try again.");
             }
         }
 

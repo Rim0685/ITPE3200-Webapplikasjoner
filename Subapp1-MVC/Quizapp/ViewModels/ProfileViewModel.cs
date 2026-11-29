@@ -23,6 +23,9 @@ namespace Quizapp.ViewModels
         [DataType(DataType.MultilineText)]
         [Display(Name = "About me")]
         public string? AboutMe { get; set; }
+        
+        // Shown read-only on the profile page. It is not editable.
+        public string? Email { get; set; }
 
         // Contains the user's completed quiz attempts for the profile overview.
         public List<QuizAttemptViewModel> QuizAttempts { get; set; }
