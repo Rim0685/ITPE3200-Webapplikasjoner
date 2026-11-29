@@ -21,6 +21,9 @@ namespace QuizApi.DAL
 
             try
             {
+                // Creates the database and applies all migrations on a fresh machine.
+                await context.Database.MigrateAsync();
+
                 // Skips seeding when the database already contains a quiz.
                 if (await context.Quizzes.AnyAsync())
                 {
