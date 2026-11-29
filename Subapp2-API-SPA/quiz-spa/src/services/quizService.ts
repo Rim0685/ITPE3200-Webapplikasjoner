@@ -1,36 +1,96 @@
-import type { Quiz } from '../types/quiz';
-import { apiRequest } from './apiClient';
+import type {
+  Quiz,
+  QuizResult,
+  QuizSubmission,
+} from '../types/quiz';
+import { API_BASE_URL, apiRequest } from './apiClient';
 
-const API_URL = 'https://localhost:7262/api/quizzes';
+interface ApiQuizSummary {
+  quizId: number;
+  title: string;
+  topic?: string;
+  description: string;
+  attemptCount: number;
+  lastScore: number | null;
+  lastAttemptId: number | null;
+  isSolutionUnlocked: boolean;
+}
+
+interface ApiAnswerOption {
+  answerOptionId: number;
+  text?: string | null;
+  answerText?: string | null;
+  imageUrl?: string | null;
+  ImageUrl?: string | null;
+}
+
+interface ApiQuestion {
+  questionId: number;
+  text?: string | null;
+  questionText?: string | null;
+  allowMultipleAnswers: boolean;
+  imageUrl?: string | null;
+  ImageUrl?: string | null;
+  answerOptions: ApiAnswerOption[];
+}
+
+interface ApiQuiz {
+  quizId: number;
+  title: string;
+  topic?: string;
+  description: string;
+  isSolutionUnlocked?: boolean;
+  questions: ApiQuestion[];
+}
+
+// Converts relative image paths to full API URLs.
+function getImageUrl(
+  imageUrl?: string | null
+): string | undefined {
+  if (!imageUrl) {
+    return undefined;
+  }
+
+  if (/^https?:\/\//i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  const path = imageUrl.startsWith('/')
+    ? imageUrl
+    : `/${imageUrl}`;
+
+  const imagePath = path.startsWith('/images/')
+    ? path
+    : `/images${path}`;
+
+  return `${API_BASE_URL}${imagePath}`;
+}
 
 export const quizService = {
-  async getQuizzes(search?: string, topic?: string): Promise<Quiz[]> {
+  async getQuizzes(
+    search?: string,
+    topic?: string
+  ): Promise<Quiz[]> {
     const params = new URLSearchParams();
 
-    if (search) params.set('search', search);
-    if (topic) params.set('topic', topic);
+    if (search) {
+      params.set('search', search);
+    }
 
-    const endpoint = `/api/quizzes?${params.toString()}`;
+    if (topic) {
+      params.set('topic', topic);
+    }
 
-    // apiRequest includes the signed-in user's token.
-    const response = await apiRequest(endpoint);
+    const response = await apiRequest(
+      `/api/quizzes?${params.toString()}`
+    );
 
     if (!response.ok) {
       throw new Error('Kunne ikke hente quizer.');
     }
 
-    const data: {
-      quizId: number;
-      title: string;
-      topic: string;
-      description: string;
-      attemptCount: number;
-      lastScore: number | null;
-      lastAttemptId: number | null;
-      isSolutionUnlocked: boolean;
-    }[] = await response.json();
+    const data: ApiQuizSummary[] = await response.json();
 
-    // Maps the API's field names to the frontend's existing model.
     return data.map(quiz => ({
       id: quiz.quizId,
       title: quiz.title,
@@ -39,7 +99,7 @@ export const quizService = {
       attemptsCount: quiz.attemptCount,
       lastResult: quiz.lastScore ?? undefined,
       lastAttemptId: quiz.lastAttemptId ?? undefined,
-      isSolutionAvailable: quiz.isSolutionUnlocked
+      isSolutionAvailable: quiz.isSolutionUnlocked,
     }));
   },
 
@@ -60,107 +120,67 @@ export const quizService = {
   },
 
   async getQuizById(id: number): Promise<Quiz> {
-    const token = localStorage.getItem('token');
-    
-    const response = await fetch(`${API_URL}/${id}/take`, {
-      method: 'GET',
-      headers: {
-        'Authorization': token ? `Bearer ${token}` : '',
-        'Content-Type': 'application/json'
-      }
-    });
+    const response = await apiRequest(
+      `/api/quizzes/${id}/take`
+    );
 
-    if (!response.ok) throw new Error('Kunne ikke hente quizen.');
-    
-    // Fortell TypeScript at datastrukturen har riktig type
-    const data: any = await response.json();
+    if (!response.ok) {
+      throw new Error('Kunne ikke hente quizen.');
+    }
 
-    // Legger til fullstendig URL og /images/-mappen på spørsmål- og svaralternativ-bilder automatisk
-    const quizWithImages: Quiz = {
-      ...data,
+    const data: ApiQuiz = await response.json();
+
+    return {
       id: data.quizId,
-      questions: data.questions.map((q: any) => {
-        const rawImgUrl = q.imageUrl ?? q.ImageUrl;
-        let questionImageUrl = undefined;
+      title: data.title,
+      topic: data.topic,
+      description: data.description,
+      isSolutionAvailable: data.isSolutionUnlocked ?? false,
 
-        if (rawImgUrl) {
-          if (rawImgUrl.startsWith('http')) {
-            questionImageUrl = rawImgUrl;
-          } else {
-            const cleanPath = rawImgUrl.startsWith('/') ? rawImgUrl : `/${rawImgUrl}`;
-            const pathWithImages = cleanPath.includes('/images/') ? cleanPath : `/images${cleanPath}`;
-            questionImageUrl = `http://localhost:5268${pathWithImages}`;
-          }
-        }
+      questions: data.questions.map(question => ({
+        id: question.questionId,
+        quizId: data.quizId,
+        text: question.text ?? question.questionText ?? '',
+        isMultipleChoice: question.allowMultipleAnswers,
+        imageUrl: getImageUrl(
+          question.imageUrl ?? question.ImageUrl
+        ),
 
-        return {
-          ...q,
-          id: q.questionId,
-          isMultipleChoice: q.allowMultipleAnswers,
-          imageUrl: questionImageUrl,
-          answerOptions: q.answerOptions.map((opt: any) => {
-            const rawOptImgUrl = opt.imageUrl ?? opt.ImageUrl;
-            let optionImageUrl = undefined;
-
-            if (rawOptImgUrl) {
-              if (rawOptImgUrl.startsWith('http')) {
-                optionImageUrl = rawOptImgUrl;
-              } else {
-                const cleanOptPath = rawOptImgUrl.startsWith('/') ? rawOptImgUrl : `/${rawOptImgUrl}`;
-                const pathWithImages = cleanOptPath.includes('/images/') ? cleanOptPath : `/images${cleanOptPath}`;
-                optionImageUrl = `http://localhost:5268${pathWithImages}`;
-              }
-            }
-
-            return {
-              ...opt,
-              id: opt.answerOptionId,
-              imageUrl: optionImageUrl,
-            };
-          }),
-        };
-      }),
+        answerOptions: question.answerOptions.map(option => ({
+          id: option.answerOptionId,
+          text: option.text ?? option.answerText ?? '',
+          imageUrl: getImageUrl(
+            option.imageUrl ?? option.ImageUrl
+          ),
+        })),
+      })),
     };
-
-    return quizWithImages;
   },
 
-  async submitQuiz(quizId: number, submission: any): Promise<any> {
-    const token = localStorage.getItem('token');
-    
-    const answersDict = submission?.answers || submission?.Answers || {};
-
-    const formattedAnswers = Object.entries(answersDict).map(
-      ([qId, optIds]) => ({
-        QuestionId: Number(qId),
-        SelectedAnswerOptionIds: Array.isArray(optIds)
-          ? optIds.map(Number)
-          : [Number(optIds)]
-      })
-    );
-        // Sender payload direkte uten 'submission'-wrapperen, i tilfelle C# [FromBody] tar imot DTO-en direkte
+  async submitQuiz(
+    quizId: number,
+    submission: QuizSubmission
+  ): Promise<QuizResult> {
     const payload = {
-      QuizId: Number(quizId),
-      Answers: formattedAnswers
+      QuizId: quizId,
+      Answers: Object.entries(submission.answers).map(
+        ([questionId, selectedIds]) => ({
+          QuestionId: Number(questionId),
+          SelectedAnswerOptionIds: selectedIds,
+        })
+      ),
     };
 
-    console.log("Sender flatt payload til /api/quizattempts:", JSON.stringify(payload));
-
-    const response = await fetch(`https://localhost:7262/api/quizattempts`, {
+    const response = await apiRequest('/api/quizattempts', {
       method: 'POST',
-      headers: {
-        'Authorization': token ? `Bearer ${token}` : '',
-        'Content-Type': 'application/json'
-      },
       body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Feil fra server:", errorText);
-      throw new Error('Innsending feilet.');
+      throw new Error('Innsending feilet. Prøv igjen.');
     }
-    
-    return response.json();
-  }
+
+    const result: QuizResult = await response.json();
+    return result;
+  },
 };

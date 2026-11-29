@@ -8,17 +8,19 @@ interface Props {
   onAnswerChange: (questionId: number, optionId: number) => void;
 }
 
-export const QuestionCard: React.FC<Props> = ({ question, selectedAnswers, onAnswerChange }) => {
-  const q = question as any; // <-- Lar deg bruke imageUrl uten at TS klager
-
+export const QuestionCard: React.FC<Props> = ({
+  question,
+  selectedAnswers,
+  onAnswerChange,
+}) => {
   return (
     <div className="question-card">
       <h3>{question.text}</h3>
 
-      {q.imageUrl && (
+      {question.imageUrl && (
         <img
           className="question-image"
-          src={q.imageUrl}
+          src={question.imageUrl}
           alt="Question"
         />
       )}
@@ -30,7 +32,9 @@ export const QuestionCard: React.FC<Props> = ({ question, selectedAnswers, onAns
             option={option}
             isMultipleChoice={question.isMultipleChoice}
             isSelected={selectedAnswers.includes(option.id)}
-            onSelect={(optId) => onAnswerChange(question.id, optId)}
+            onSelect={(optionId) =>
+              onAnswerChange(question.id, optionId)
+            }
           />
         ))}
       </div>

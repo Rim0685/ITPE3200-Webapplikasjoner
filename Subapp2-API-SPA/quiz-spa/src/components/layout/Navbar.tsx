@@ -1,22 +1,27 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { isSessionValid } from "../../services/authService";
 
 function Navbar() {
     const navigate = useNavigate();
+
+    // Updates the navigation when the route changes.
     useLocation();
 
-    // Checks wheter a JWT token is stored
-    const isLoggedIn = localStorage.getItem("token") !== null;
+    const isLoggedIn = isSessionValid();
 
-    // Removes the JWT token and redirects to the login page
+    // Clears the saved session and opens the login page.
     const handleLogout = () => {
         localStorage.removeItem("token");
-        navigate("/login");
+        localStorage.removeItem("expiresAt");
+
+        navigate("/login", { replace: true });
     };
 
     return (
-        <nav className="nav">
-            {/* Link is used instead of <a> to navigate without reloading the SPA */}
-            <Link className="logo" to="/">quizapp</Link>
+        <nav className="nav" aria-label="Main navigation">
+            <Link className="logo" to="/">
+                quizapp
+            </Link>
 
             <div className="nav-links">
                 <Link to="/">Home</Link>
@@ -26,19 +31,18 @@ function Navbar() {
                 <Link to="/notes">Study notes</Link>
 
                 {isLoggedIn ? (
-                    // Show Profile and Logout when the user has a token
                     <>
                         <Link to="/profile">Profile</Link>
-                            <button
-                                type="button"
-                                className="btn btn-light"
-                                onClick={handleLogout}
-                            >
-                                Log out
-                            </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-light"
+                            onClick={handleLogout}
+                        >
+                            Log out
+                        </button>
                     </>
                 ) : (
-                    // Show Register and Log in when the user is logged out
                     <>
                         <Link to="/register">Register</Link>
                         <Link to="/login">Log in</Link>

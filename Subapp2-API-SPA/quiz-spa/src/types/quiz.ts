@@ -11,6 +11,7 @@ export interface Question {
   text: string;
   isMultipleChoice: boolean;
   answerOptions: AnswerOption[];
+  imageUrl?: string | null;
 }
 
 export interface Quiz {
@@ -29,3 +30,22 @@ export interface QuizSubmission {
   quizId: number;
   answers: { [questionId: number]: number[] };
 }
+
+export interface QuestionResult {
+  questionId?: number;
+  QuestionId?: number;
+  wasFullyCorrect?: boolean;
+  WasFullyCorrect?: boolean;
+}
+
+export interface QuizResult {
+  score?: number;
+  Score?: number;
+  maxScore?: number;
+  MaxScore?: number;
+  feedback?: string;
+  Feedback?: string;
+  questionResults?: QuestionResult[];
+  QuestionResults?: QuestionResult[];
+}
+

@@ -12,12 +12,13 @@ import { QuizResultPage } from "./pages/QuizResultPage"; // <-- 1. Legg til impo
 import { QuizSolutionPage } from './pages/QuizSolutionPage';
 import StudyNoteListPage from "./pages/StudyNoteListPage";
 import ProfilePage from "./pages/ProfilePage";
+import { isSessionValid } from "./services/authService";
 
-// Checks if the user is logged in before showing a protected page
+// Redirects users when the saved session has expired.
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const token = localStorage.getItem("token");
-
-  return token ? children : <Navigate to="/login" replace />;
+  return isSessionValid()
+    ? children
+    : <Navigate to="/login?expired=1" replace />;
 }
 
 function App() {

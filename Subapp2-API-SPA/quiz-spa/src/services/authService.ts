@@ -35,3 +35,17 @@ export async function register(
         throw new Error("Registration failed");
     }
 }
+
+// Checks the saved session's expiration time.
+export function isSessionValid(): boolean {
+    const token = localStorage.getItem("token");
+    const expiresAt = localStorage.getItem("expiresAt");
+
+    if (!token || !expiresAt) {
+        return false;
+    }
+
+    const expiration = Date.parse(expiresAt);
+
+    return Number.isFinite(expiration) && expiration > Date.now();
+}

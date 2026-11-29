@@ -1,50 +1,77 @@
 import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import type { QuizResult } from '../types/quiz';
+
+interface ResultLocationState {
+  result?: QuizResult;
+}
 
 export const QuizResultPage: React.FC = () => {
   const location = useLocation();
-  
-  // Henter resultatet fra navigate-state (sendt fra TakeQuizPage)
-  const result = location.state?.result;
+  const state = location.state as ResultLocationState | null;
+  const result = state?.result;
+
+  const questionResults =
+    result?.questionResults ?? result?.QuestionResults ?? [];
 
   return (
-    <div style={{ padding: '20px', maxWidth: '800px', margin: '0 auto' }}>
+    <div className="container">
       <h1>Quiz Resultater</h1>
-      
-      {result ? (
-        <div style={{ background: '#f9f9f9', padding: '20px', borderRadius: '8px', marginTop: '20px', border: '1px solid #ddd' }}>
-          <h2>Poengsum: {result.score ?? result.Score ?? 'Ikke oppgitt'} / {result.maxScore ?? result.MaxScore ?? 'Ikke oppgitt'}</h2>
-          <p>{result.feedback ?? result.Feedback ?? 'Takk for din innsending!'}</p>
 
-          {/* Viser detaljer per spørsmål hvis det finnes i responsen */}
-          {(result.questionResults || result.QuestionResults) && (
-            <div style={{ marginTop: '20px' }}>
+      {result ? (
+        <div className="card">
+          <h2>
+            Poengsum:{' '}
+            {result.score ?? result.Score ?? 'Ikke oppgitt'}
+            {' / '}
+            {result.maxScore ?? result.MaxScore ?? 'Ikke oppgitt'}
+          </h2>
+
+          <p>
+            {result.feedback ??
+              result.Feedback ??
+              'Takk for din innsending!'}
+          </p>
+
+          {questionResults.length > 0 && (
+            <>
               <h3>Detaljer per spørsmål:</h3>
-              <ul style={{ paddingLeft: '20px' }}>
-                {(result.questionResults || result.QuestionResults).map((qRes: any, index: number) => (
-                  <li key={index} style={{ marginBottom: '8px' }}>
-                    Spørsmål ID {qRes.questionId ?? qRes.QuestionId}:{' '}
-                    <strong style={{ color: qRes.wasFullyCorrect ? 'green' : 'red' }}>
-                      {qRes.wasFullyCorrect ? 'Riktig' : 'Feil'}
-                    </strong>
-                  </li>
-                ))}
+
+              <ul>
+                {questionResults.map((question, index) => {
+                  const questionId =
+                    question.questionId ?? question.QuestionId;
+
+                  const isCorrect =
+                    question.wasFullyCorrect ??
+                    question.WasFullyCorrect ??
+                    false;
+
+                  return (
+                    <li key={questionId ?? index}>
+                      Spørsmål {questionId ?? index + 1}:{' '}
+                      <strong>
+                        {isCorrect ? 'Riktig' : 'Feil'}
+                      </strong>
+                    </li>
+                  );
+                })}
               </ul>
-            </div>
+            </>
           )}
         </div>
       ) : (
-        <p style={{ color: 'gray', marginTop: '20px' }}>Ingen resultatdata funnet for denne quizen.</p>
+        <p className="muted">
+          Ingen resultatdata funnet. Gå tilbake til oversikten
+          og gjennomfør quizen på nytt.
+        </p>
       )}
 
-      <div style={{ marginTop: '30px' }}>
-        <Link 
-          to="/quizzes" 
-          style={{ padding: '10px 20px', background: '#007bff', color: '#fff', textDecoration: 'none', borderRadius: '4px' }}
-        >
+      <p>
+        <Link to="/quizzes" className="btn btn-light">
           Tilbake til oversikten
         </Link>
-      </div>
+      </p>
     </div>
   );
 };
