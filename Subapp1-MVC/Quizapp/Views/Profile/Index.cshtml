@@ -81,7 +81,7 @@
                             @attempt.Score out of @attempt.TotalQuestions
                         </td>
                         <td>
-                            @attempt.CompletedAt.ToString("dd.MM.yyyy HH:mm") UTC
+                            @attempt.CompletedAt.ToNorwegianTime()
                         </td>
                         <td>
                             <form asp-controller="Profile"
@@ -174,7 +174,7 @@
 
                     <p>
                         Created:
-                        @note.CreatedAt.ToString("dd.MM.yyyy HH:mm") UTC
+                        @note.CreatedAt.ToNorwegianTime()
                     </p>
 
                     <a asp-controller="StudyNote"

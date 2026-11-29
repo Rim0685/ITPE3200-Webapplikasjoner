@@ -12,7 +12,7 @@
 <div class="card">
     <p>
         Created:
-        @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm") UTC
+        @Model.CreatedAt.ToNorwegianTime()
     </p>
 
     @* Preserves line breaks while Razor encodes the note text. *@

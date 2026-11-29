@@ -9,7 +9,7 @@ namespace Quizapp.ViewModels
         [Display(Name = "Search")]
         public string? SearchText { get; set; }
 
-        [Display(Name = "Created from (UTC)")]
+        [Display(Name = "Created from")]
         [DataType(DataType.Date)]
         public DateTime? CreatedFrom { get; set; }
 

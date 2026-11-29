@@ -78,7 +78,7 @@ else
 
             <p>
                 Created:
-                @note.CreatedAt.ToString("dd.MM.yyyy HH:mm") UTC
+                @note.CreatedAt.ToNorwegianTime()
             </p>
 
             <a asp-controller="StudyNote"
