@@ -73,6 +73,8 @@ details summary::-webkit-details-marker { display: none; }
 .nav { max-width: none; margin: 0; padding: 12px 24px; border-radius: 0; border-bottom: 1px solid var(--border); }
 .nav a { border-radius: 6px; }
 .nav .logo { font-size: 18px; }
+.nav a.active { background: var(--purple-light); color: var(--purple); }
+.nav-links .btn { margin-left: 12px; }
 
 h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.01em; }
 .highlight { background: none; padding: 0; color: var(--purple); }

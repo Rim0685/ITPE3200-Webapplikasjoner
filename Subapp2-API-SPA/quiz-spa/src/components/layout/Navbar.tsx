@@ -1,4 +1,4 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { isSessionValid } from "../../services/authService";
 
 function Navbar() {
@@ -7,6 +7,7 @@ function Navbar() {
     // Updates the navigation when the route changes.
     useLocation();
 
+    // Checks whether the stored session is still valid
     const isLoggedIn = isSessionValid();
 
     // Clears the saved session and opens the login page.
@@ -19,21 +20,22 @@ function Navbar() {
 
     return (
         <nav className="nav" aria-label="Main navigation">
+            {/* Link navigates without reloading the SPA */}
             <Link className="logo" to="/">
                 quizapp
             </Link>
 
+            {/* NavLink adds the class "active" and aria-current="page" to the link of the current page */}
             <div className="nav-links">
-                <Link to="/">Home</Link>
-                <Link to="/quizzes">Quizzes</Link>
-                <Link to="/flashcards">Flashcards</Link>
-                <Link to="/decks">Decks</Link>
-                <Link to="/notes">Study notes</Link>
+                <NavLink to="/" end>Home</NavLink>
+                <NavLink to="/quizzes">Quizzes</NavLink>
+                <NavLink to="/flashcards">Flashcards</NavLink>
+                <NavLink to="/decks">Decks</NavLink>
+                <NavLink to="/notes">Study notes</NavLink>
 
                 {isLoggedIn ? (
                     <>
-                        <Link to="/profile">Profile</Link>
-
+                        <NavLink to="/profile">Profile</NavLink>
                         <button
                             type="button"
                             className="btn btn-light"
@@ -44,8 +46,8 @@ function Navbar() {
                     </>
                 ) : (
                     <>
-                        <Link to="/register">Register</Link>
-                        <Link to="/login">Log in</Link>
+                        <NavLink to="/register">Register</NavLink>
+                        <NavLink to="/login">Log in</NavLink>
                     </>
                 )}
             </div>
