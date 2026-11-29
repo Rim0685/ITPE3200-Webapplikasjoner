@@ -492,3 +492,12 @@ label.notes-search:focus-within {
 .data-table th, .data-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
 .data-table th { font-weight: 700; }
 .data-table form { margin: 0; }
+
+/* Study notes list: short preview of the note text */
+.note-preview { white-space: pre-wrap; color: var(--muted); display: -webkit-box;
+    -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+input[type=date] { width: 100%; box-sizing: border-box; padding: 14px 16px;
+       border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+
+/* Study note details: keeps the line breaks the user typed */
+.note-full-content { white-space: pre-wrap; }

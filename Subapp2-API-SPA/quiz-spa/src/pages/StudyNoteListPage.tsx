@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
 import type { StudyNote } from "../types/studyNotes";
 import {
     createStudyNote,
@@ -7,70 +9,64 @@ import {
     updateStudyNote
 } from "../services/studyNoteService";
 import StudyNoteForm from "../components/studynotes/StudyNoteForm";
-import StudyNoteListItem from "../components/studynotes/StudyNoteListItem";
-import StudyNoteView from "../components/studynotes/StudyNoteView";
 import ConfirmDeleteDialog from "../components/studynotes/ConfirmDeleteDialog";
+import { formatDateTime } from "../components/studynotes/formatDate";
 
-// What the reading pane on the right is showing
-type PaneMode = "view" | "edit" | "new";
-
-// Page where the logged-in user can create, read, edit and delete their study notes.
-// The layout is inspired by Obsidian: a list on the left and the selected note on the right.
+// Page where the logged-in user can create, search, edit and delete their study notes.
+// The layout matches the study note page in the MVC app.
 function StudyNoteListPage() {
     const [notes, setNotes] = useState<StudyNote[]>([]);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
-    const [mode, setMode] = useState<PaneMode>("view");
-    const [search, setSearch] = useState("");
+    const [creating, setCreating] = useState(false);
+    // The note being edited, or null when no note is in edit mode
+    const [editingId, setEditingId] = useState<number | null>(null);
     // The note waiting for delete confirmation, or null when the dialog is closed
     const [noteToDelete, setNoteToDelete] = useState<StudyNote | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Loads the notes once when the page opens, and selects the newest one
-    useEffect(() => {
-        async function loadNotes() {
-            try {
-                const data = await getStudyNotes();
-                setNotes(data);
-                setSelectedId(data.length > 0 ? data[0].studyNoteId : null);
-            } catch {
-                setError("Could not load study notes.");
-            } finally {
-                setLoading(false);
-            }
-        }
+    // What the user has typed, and the filters that are actually applied
+    const [searchInput, setSearchInput] = useState("");
+    const [fromInput, setFromInput] = useState("");
+    const [filters, setFilters] = useState({ text: "", from: "" });
 
+    const loadNotes = async () => {
+        try {
+            setNotes(await getStudyNotes());
+            setError("");
+        } catch {
+            setError("Could not load study notes.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
         loadNotes();
     }, []);
 
-    // Fetches the notes again after a change, and selects the given note
-    const refreshNotes = async (selectId: number | null) => {
-        try {
-            const data = await getStudyNotes();
-            setNotes(data);
-            setSelectedId(selectId ?? (data.length > 0 ? data[0].studyNoteId : null));
-            setError("");
-        } catch {
-            setError("Could not refresh study notes.");
-        }
+    const handleSearch = (e: FormEvent) => {
+        e.preventDefault();
+        setFilters({ text: searchInput.trim().toLowerCase(), from: fromInput });
     };
 
-    const selectedNote = notes.find((note) => note.studyNoteId === selectedId) ?? null;
-
-    // Search filters the notes already loaded, so it needs no extra API call
-    const searchText = search.trim().toLowerCase();
-    const visibleNotes = searchText
-        ? notes.filter((note) =>
-              note.title.toLowerCase().includes(searchText) ||
-              note.content.toLowerCase().includes(searchText))
-        : notes;
-
-    const handleSelect = (noteId: number) => {
-        setSelectedId(noteId);
-        setMode("view");
+    const handleClear = () => {
+        setSearchInput("");
+        setFromInput("");
+        setFilters({ text: "", from: "" });
     };
 
-    // Runs when the user confirms in the dialog
+    // Search filters the notes already loaded, so it needs no extra API call.
+    // createdAt starts with yyyy-MM-dd, so it can be compared with the date field.
+    const visibleNotes = notes.filter((note) => {
+        const matchesText =
+            !filters.text ||
+            note.title.toLowerCase().includes(filters.text) ||
+            note.content.toLowerCase().includes(filters.text);
+        const matchesDate = !filters.from || note.createdAt.slice(0, 10) >= filters.from;
+
+        return matchesText && matchesDate;
+    });
+
     const handleConfirmDelete = async () => {
         if (!noteToDelete) {
             return;
@@ -78,7 +74,7 @@ function StudyNoteListPage() {
 
         try {
             await deleteStudyNote(noteToDelete.studyNoteId);
-            await refreshNotes(null);
+            await loadNotes();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Could not delete the note");
         } finally {
@@ -91,102 +87,120 @@ function StudyNoteListPage() {
     }
 
     return (
-        <div className="container notes-page">
-            <div className="notes-layout">
-                <aside className="notes-sidebar">
-                    <div className="notes-sidebar-header">
-                        <h2>My notes</h2>
+        <div className="container">
+            <h1>My study notes</h1>
 
-                        <label className="notes-search">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-                                aria-hidden="true">
-                                <circle cx="11" cy="11" r="7" />
-                                <path d="M20 20l-3.5-3.5" />
-                            </svg>
-                            <input
-                                type="search"
-                                placeholder="Search notes..."
-                                aria-label="Search notes"
-                                value={search}
-                                onChange={(event) => setSearch(event.target.value)}
-                            />
-                        </label>
+            <button
+                type="button"
+                className="btn btn-dark"
+                onClick={() => {
+                    setEditingId(null);
+                    setCreating(true);
+                }}
+            >
+                Create study note
+            </button>
+            <Link to="/profile" className="btn btn-light">
+                Back to profile
+            </Link>
+
+            {error && <p role="alert">{error}</p>}
+
+            {creating && (
+                <div className="card">
+                    <h2>Create study note</h2>
+                    <StudyNoteForm
+                        submitLabel="Add note"
+                        onCancel={() => setCreating(false)}
+                        onSubmit={async (title, content) => {
+                            await createStudyNote(title, content);
+                            setCreating(false);
+                            await loadNotes();
+                        }}
+                    />
+                </div>
+            )}
+
+            <form className="card" onSubmit={handleSearch}>
+                <div className="mb-3">
+                    <label htmlFor="noteSearch">Search</label>
+                    <input
+                        id="noteSearch"
+                        type="text"
+                        placeholder="Search title or content"
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                    />
+                </div>
+
+                <div className="mb-3">
+                    <label htmlFor="noteFrom">Created from</label>
+                    <input
+                        id="noteFrom"
+                        type="date"
+                        value={fromInput}
+                        onChange={(e) => setFromInput(e.target.value)}
+                    />
+                </div>
+
+                <p>
+                    <button type="submit" className="btn btn-dark">
+                        Search
+                    </button>
+                    <button type="button" className="btn btn-light" onClick={handleClear}>
+                        Clear filters
+                    </button>
+                </p>
+            </form>
+
+            {visibleNotes.length === 0 && (
+                <p>No study notes found. Create a note or change your filters.</p>
+            )}
+
+            {visibleNotes.map((note) =>
+                editingId === note.studyNoteId ? (
+                    <article className="card" key={note.studyNoteId}>
+                        <h2>Edit study note</h2>
+                        <StudyNoteForm
+                            initialTitle={note.title}
+                            initialContent={note.content}
+                            submitLabel="Save changes"
+                            onCancel={() => setEditingId(null)}
+                            onSubmit={async (title, content) => {
+                                await updateStudyNote(note.studyNoteId, title, content);
+                                setEditingId(null);
+                                await loadNotes();
+                            }}
+                        />
+                    </article>
+                ) : (
+                    <article className="card" key={note.studyNoteId}>
+                        <h2>
+                            <Link to={`/notes/${note.studyNoteId}`}>{note.title}</Link>
+                        </h2>
+                        <p>Created: {formatDateTime(note.createdAt)}</p>
+                        <p className="note-preview">{note.content}</p>
 
                         <button
                             type="button"
-                            className="btn note-btn-primary notes-new-button"
-                            onClick={() => setMode("new")}
+                            className="btn btn-light"
+                            onClick={() => {
+                                setCreating(false);
+                                setEditingId(note.studyNoteId);
+                            }}
                         >
-                            + New note
+                            Edit
                         </button>
-                    </div>
-
-                    <nav className="notes-list" aria-label="Study notes">
-                        {notes.length === 0 && (
-                            <p className="notes-list-empty">No notes yet.</p>
-                        )}
-                        {notes.length > 0 && visibleNotes.length === 0 && (
-                            <p className="notes-list-empty">No notes match "{search}".</p>
-                        )}
-                        {visibleNotes.map((note) => (
-                            <StudyNoteListItem
-                                key={note.studyNoteId}
-                                note={note}
-                                selected={note.studyNoteId === selectedId && mode !== "new"}
-                                onSelect={() => handleSelect(note.studyNoteId)}
-                            />
-                        ))}
-                    </nav>
-                </aside>
-
-                <main className="notes-pane">
-                    {error && <p role="alert" className="note-error">{error}</p>}
-
-                    {mode === "new" && (
-                        <StudyNoteForm
-                            submitLabel="Add note"
-                            onCancel={() => setMode("view")}
-                            onSubmit={async (title, content) => {
-                                const created = await createStudyNote(title, content);
-                                setMode("view");
-                                await refreshNotes(created.studyNoteId);
-                            }}
-                        />
-                    )}
-
-                    {/* key resets the form when another note is edited */}
-                    {mode === "edit" && selectedNote && (
-                        <StudyNoteForm
-                            key={selectedNote.studyNoteId}
-                            initialTitle={selectedNote.title}
-                            initialContent={selectedNote.content}
-                            submitLabel="Save changes"
-                            onCancel={() => setMode("view")}
-                            onSubmit={async (title, content) => {
-                                await updateStudyNote(selectedNote.studyNoteId, title, content);
-                                setMode("view");
-                                await refreshNotes(selectedNote.studyNoteId);
-                            }}
-                        />
-                    )}
-
-                    {mode === "view" && selectedNote && (
-                        <StudyNoteView
-                            note={selectedNote}
-                            onEdit={() => setMode("edit")}
-                            onDelete={() => setNoteToDelete(selectedNote)}
-                        />
-                    )}
-
-                    {mode === "view" && !selectedNote && (
-                        <div className="notes-pane-empty">
-                            <strong>No note selected</strong>
-                            <p>Pick a note from the list, or create a new one.</p>
-                        </div>
-                    )}
-                </main>
-            </div>
+                        <button
+                            type="button"
+                            className="btn btn-light"
+                            onClick={() => setNoteToDelete(note)}
+                        >
+                            Delete
+                        </button>
+                    </article>
+                )
+            )}
 
             <ConfirmDeleteDialog
                 noteTitle={noteToDelete?.title ?? null}

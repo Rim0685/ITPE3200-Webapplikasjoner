@@ -34,6 +34,16 @@ export async function getStudyNotes(): Promise<StudyNote[]> {
     return response.json();
 }
 
+export async function getStudyNote(studyNoteId: number): Promise<StudyNote> {
+    const response = await apiRequest(`/api/studynotes/${studyNoteId}`);
+
+    if (!response.ok) {
+        throw await toError(response, "Failed to fetch the study note");
+    }
+
+    return response.json();
+}
+
 export async function createStudyNote(
     title: string,
     content: string

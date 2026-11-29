@@ -13,6 +13,7 @@ import { QuizSolutionPage } from './pages/QuizSolutionPage';
 import StudyNoteListPage from "./pages/StudyNoteListPage";
 import ProfilePage from "./pages/ProfilePage";
 import { isSessionValid } from "./services/authService";
+import StudyNoteDetailPage from "./pages/StudyNoteDetailPage";
 
 // Redirects users when the saved session has expired.
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -103,6 +104,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <StudyNoteListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notes/:id"
+            element={
+              <ProtectedRoute>
+                <StudyNoteDetailPage />
               </ProtectedRoute>
             }
           />
