@@ -15,11 +15,12 @@ export async function getProfile(): Promise<Profile> {
 // PUT /api/profile
 export async function updateProfile(
     firstName: string,
-    lastName: string
+    lastName: string,
+    aboutMe: string
 ): Promise<Profile> {
     const response = await apiRequest("/api/profile", {
         method: "PUT",
-        body: JSON.stringify({ firstName, lastName }),
+        body: JSON.stringify({ firstName, lastName, aboutMe }),
     });
 
     if (!response.ok) {

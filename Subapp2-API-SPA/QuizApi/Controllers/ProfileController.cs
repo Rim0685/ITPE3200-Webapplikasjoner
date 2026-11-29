@@ -67,6 +67,9 @@ namespace QuizApi.Controllers
 
                 user.FirstName = dto.FirstName.Trim();
                 user.LastName = dto.LastName.Trim();
+                user.AboutMe = string.IsNullOrWhiteSpace(dto.AboutMe)
+                    ? null
+                    : dto.AboutMe.Trim();
 
                 var result = await _userManager.UpdateAsync(user);
 
@@ -167,7 +170,8 @@ namespace QuizApi.Controllers
             {
                 Email = user.Email ?? string.Empty,
                 FirstName = user.FirstName,
-                LastName = user.LastName
+                LastName = user.LastName,
+                AboutMe = user.AboutMe
             };
         }
     }

@@ -13,6 +13,8 @@ namespace QuizApi.Models
 
         public string LastName { get; set; } = string.Empty;
 
+        public string? AboutMe { get; set; }
+
         // Contains the personal flashcards owned by this user.
         public List<Flashcard> Flashcards { get; set; }
             = new List<Flashcard>();

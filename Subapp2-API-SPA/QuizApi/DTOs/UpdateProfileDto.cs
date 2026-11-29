@@ -14,5 +14,8 @@ namespace QuizApi.DTOs
         [Required(ErrorMessage = "The last name is required.")]
         [StringLength(100, ErrorMessage = "The last name cannot be longer than 100 characters.")]
         public string LastName { get; set; } = string.Empty;
+
+        [StringLength(500, ErrorMessage = "The description cannot be longer than 500 characters.")]
+        public string? AboutMe { get; set; }
     }
 }

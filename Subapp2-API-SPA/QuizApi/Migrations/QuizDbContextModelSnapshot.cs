@@ -15,7 +15,7 @@ namespace QuizApi.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("AttemptAnswerOptions", b =>
                 {
@@ -189,6 +189,9 @@ namespace QuizApi.Migrations
             modelBuilder.Entity("QuizApi.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AboutMe")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("AccessFailedCount")
