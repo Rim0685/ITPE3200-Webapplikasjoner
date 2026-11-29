@@ -46,10 +46,14 @@ builder.Services.AddScoped<IFlashcardRepository, FlashcardRepository>();
 builder.Services.AddScoped<IFlashcardDeckRepository, FlashcardDeckRepository>();
 var app = builder.Build();
 
-// Shows detailed errors during development.
+// Shows technical details only during development.
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
 }
 
 // Makes CSS, JavaScript and images in wwwroot available.
