@@ -39,7 +39,19 @@ namespace QuizApi.Controllers
                 }
 
                 return Ok(result);
+            
             }
+
+            catch (ArgumentException ex)
+                {
+                    _logger.LogWarning(
+                        "[QuizAttemptsController] Invalid submission for QuizId {QuizId}: {Reason}",
+                        submission.QuizId,
+                        ex.Message);
+
+                    return BadRequest(new { message = ex.Message });
+                }
+                            
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[QuizAttemptsController] Failed to submit quiz {QuizId}.", submission.QuizId);
