@@ -47,11 +47,12 @@ public class StudyNoteRepository : IStudyNoteRepository
 
             if (!string.IsNullOrWhiteSpace(searchText))
             {
-                searchText = searchText.Trim();
+                // Lower-cases both sides, so the search ignores upper/lower case.
+                var search = searchText.Trim().ToLower();
 
                 notes = notes.Where(note =>
-                    note.Title.Contains(searchText)
-                    || note.Content.Contains(searchText));
+                    note.Title.ToLower().Contains(search)
+                    || note.Content.ToLower().Contains(search));
             }
 
             if (createdFrom.HasValue)
