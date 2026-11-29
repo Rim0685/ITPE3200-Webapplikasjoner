@@ -166,5 +166,58 @@ namespace QuizApi.DAL
                 throw;
             }
         }
+        
+        // Retrieves all attempts for a user, newest first.
+        public async Task<List<QuizAttempt>> GetByUserAsync(string userId)
+        {
+            try
+            {
+                return await _db.QuizAttempts
+                    .Include(a => a.Quiz)
+                    .Where(a => a.UserId == userId)
+                    .OrderByDescending(a => a.CompletedAt)
+                    .ThenByDescending(a => a.QuizAttemptId)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve the user's attempts.");
+
+                throw;
+            }
+        }
+
+        // Deletes an attempt (and its recorded answers) if it belongs to the user.
+        public async Task<bool> DeleteAsync(int quizAttemptId, string userId)
+        {
+            try
+            {
+                var attempt = await _db.QuizAttempts
+                    .Include(a => a.AttemptAnswers)
+                        .ThenInclude(answer => answer.SelectedOptions)
+                    .FirstOrDefaultAsync(a =>
+                        a.QuizAttemptId == quizAttemptId
+                        && a.UserId == userId);
+
+                if (attempt == null)
+                {
+                    return false;
+                }
+
+                _db.QuizAttempts.Remove(attempt);
+                await _db.SaveChangesAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to delete attempt {QuizAttemptId}.",
+                    quizAttemptId);
+
+                throw;
+            }
+        }
     }
 }

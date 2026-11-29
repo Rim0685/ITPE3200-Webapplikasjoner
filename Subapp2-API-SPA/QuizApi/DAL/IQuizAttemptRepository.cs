@@ -17,5 +17,8 @@ namespace QuizApi.DAL
 
         Task<int> CountAsync(
             int quizId, string userId);
+        Task<List<QuizAttempt>> GetByUserAsync(string userId);
+
+        Task<bool> DeleteAsync(int quizAttemptId, string userId);
     }
 }
