@@ -193,37 +193,49 @@ namespace Quizapp.Controllers
                     return RedirectToAction(nameof(Index));
                 }
 
+                // Loads everything first, so nothing is deleted if a lookup fails.
+                var attempts = await _quizRepository.GetUserQuizAttempts(user.Id);
+                var cards = await _flashcardRepository.GetAll(user.Id);
+
+                if (attempts == null || cards == null)
+                {
+                    return AccountDeletionFailed(
+                        "The user's data could not be loaded.");
+                }
+
                 // Quiz attempts and flashcards have no cascade delete in the
                 // database, so they are removed first. Decks and study notes
                 // are removed by cascade when the user is deleted.
-                var attempts = await _quizRepository.GetUserQuizAttempts(user.Id);
-
-                foreach (var attempt in attempts ?? Enumerable.Empty<QuizAttempt>())
+                foreach (var attempt in attempts)
                 {
-                    await _quizRepository.DeleteUserQuizAttempt(
+                    bool deleted = await _quizRepository.DeleteUserQuizAttempt(
                         attempt.QuizAttemptId, user.Id);
+
+                    if (!deleted)
+                    {
+                        return AccountDeletionFailed(
+                            $"Quiz attempt {attempt.QuizAttemptId} could not be deleted.");
+                    }
                 }
 
-                var cards = await _flashcardRepository.GetAll(user.Id);
-
-                foreach (var card in cards ?? Enumerable.Empty<Flashcard>())
+                foreach (var card in cards)
                 {
-                    await _flashcardRepository.Delete(
+                    bool deleted = await _flashcardRepository.Delete(
                         card.FlashcardId, user.Id);
+
+                    if (!deleted)
+                    {
+                        return AccountDeletionFailed(
+                            $"Flashcard {card.FlashcardId} could not be deleted.");
+                    }
                 }
 
                 var result = await _userManager.DeleteAsync(user);
 
                 if (!result.Succeeded)
                 {
-                    _logger.LogError(
-                        "The account could not be deleted: {Errors}",
+                    return AccountDeletionFailed(
                         string.Join(", ", result.Errors.Select(e => e.Description)));
-
-                    TempData["DeleteError"] =
-                        "The account could not be deleted. Please try again.";
-
-                    return RedirectToAction(nameof(Index));
                 }
 
                 await _signInManager.SignOutAsync();
@@ -239,6 +251,17 @@ namespace Quizapp.Controllers
                 return StatusCode(
                     500, "The account could not be deleted. Please try again.");
             }
+        }
+
+        // Logs the reason and shows a general message on the profile page.
+        private IActionResult AccountDeletionFailed(string reason)
+        {
+            _logger.LogError("The account could not be deleted: {Reason}", reason);
+
+            TempData["DeleteError"] =
+                "The account could not be deleted. Please try again.";
+
+            return RedirectToAction(nameof(Index));
         }
 
         // Loads personal content through the repositories.
