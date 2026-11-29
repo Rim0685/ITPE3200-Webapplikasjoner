@@ -39,6 +39,9 @@ export interface QuestionResult {
 }
 
 export interface QuizResult {
+  quizAttemptId?: number;
+  attemptCount?: number;
+  isSolutionUnlocked?: boolean;
   score?: number;
   Score?: number;
   maxScore?: number;

@@ -1,18 +1,31 @@
 import React from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, useParams, Link } from 'react-router-dom';
 import type { QuizResult } from '../types/quiz';
 
 interface ResultLocationState {
   result?: QuizResult;
 }
 
+// Shows whole numbers without decimals, e.g. 3 or 2.33.
+function formatPoints(value?: number): string {
+  if (value === undefined) {
+    return 'Not available';
+  }
+
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
 export const QuizResultPage: React.FC = () => {
   const location = useLocation();
+  const { id } = useParams<{ id: string }>();
   const state = location.state as ResultLocationState | null;
   const result = state?.result;
 
   const questionResults =
     result?.questionResults ?? result?.QuestionResults ?? [];
+
+  const attemptId = result?.quizAttemptId;
+  const solutionUnlocked = result?.isSolutionUnlocked ?? false;
 
   return (
     <div className="container">
@@ -22,9 +35,9 @@ export const QuizResultPage: React.FC = () => {
         <div className="card">
           <h2>
             Score:{' '}
-            {result.score ?? result.Score ?? 'Not available'}
+            {formatPoints(result.score ?? result.Score)}
             {' / '}
-            {result.maxScore ?? result.MaxScore ?? 'Not available'}
+            {formatPoints(result.maxScore ?? result.MaxScore)}
           </h2>
 
           <p>
@@ -32,6 +45,12 @@ export const QuizResultPage: React.FC = () => {
               result.Feedback ??
               'Thank you for your submission!'}
           </p>
+
+          {result.attemptCount !== undefined && (
+            <p className="muted">
+              Saved attempts for this quiz: {result.attemptCount}
+            </p>
+          )}
 
           {questionResults.length > 0 && (
             <>
@@ -58,6 +77,22 @@ export const QuizResultPage: React.FC = () => {
                 })}
               </ul>
             </>
+          )}
+
+          {solutionUnlocked && attemptId !== undefined ? (
+            <p>
+              <Link
+                to={`/quiz/${id}/solution?attemptId=${attemptId}`}
+                className="btn btn-dark"
+              >
+                View solution
+              </Link>
+            </p>
+          ) : (
+            <p className="muted">
+              The solution unlocks after two completed attempts
+              or a perfect score on your first attempt.
+            </p>
           )}
         </div>
       ) : (
