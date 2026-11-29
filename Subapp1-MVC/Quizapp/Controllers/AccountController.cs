@@ -38,7 +38,7 @@ public class AccountController : Controller
         {
             try
             {
-                // Creates a user with support for profile information.
+                // Creates a user with the email address as the username.
                 var user = new ApplicationUser
                 {
                     UserName = model.Email,

@@ -128,7 +128,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseStaticFiles(); //la til denne
+// Serves the question images from wwwroot.
+app.UseStaticFiles();
 
 // Must come before MapControllers so cross-origin requests from the SPA are allowed.
 app.UseCors("AllowSpa");

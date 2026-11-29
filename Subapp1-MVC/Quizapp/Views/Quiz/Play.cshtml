@@ -15,7 +15,7 @@
     }
     else
     {
-        @* Submits the quix and the selected answers to ResultController. *@
+        @* Submits the quiz and the selected answers to ResultController. *@
         <form asp-controller="Result"
             asp-action="Submit"
             method="post">
@@ -29,8 +29,8 @@
                 <section class="quiz-question">
                     <h2>@question.QuestionText</h2>
                 
-                    @*  The question index connects each sumbitted answer to the
-                        correct question during model binding *@
+                    @* The question index connects each submitted answer to the
+                       correct question during model binding. *@
                     <input type="hidden"
                         name="Answers[@question.QuestionIndex].QuestionId"
                         value="@question.QuestionId" />

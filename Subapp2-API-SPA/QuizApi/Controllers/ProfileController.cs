@@ -93,7 +93,7 @@ namespace QuizApi.Controllers
         }
 
         // DELETE /api/profile: deletes the account after the password is confirmed.
-        // The database also deletes the user's flashcards and quiz attempts.
+        // The database also deletes the user's flashcards, decks, study notes and quiz attempts.
         // [FromBody] is required because a DELETE does not read its body by default.
         [HttpDelete]
         public async Task<IActionResult> Delete([FromBody] DeleteAccountDto dto)

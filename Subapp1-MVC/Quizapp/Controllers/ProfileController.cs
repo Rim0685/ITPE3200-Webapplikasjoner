@@ -162,7 +162,7 @@ namespace Quizapp.Controllers
             }
         }
 
-                // Loads personal content through the repositories.
+        // Loads personal content through the repositories.
         private async Task LoadOverview(
             ProfileViewModel model, string userId)
         {

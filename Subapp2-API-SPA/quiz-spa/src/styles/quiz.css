@@ -1,3 +1,4 @@
+/* 1. PAGE LAYOUT AND HEADER */
 .quiz-page-container {
   max-width: 1100px;
   margin: 0 auto;
@@ -233,57 +234,7 @@
   margin-bottom: 15px;
 }
 
-/* 7. FORMS AND ADMIN (QuizFormPage.tsx & QuizAdminPage.tsx) */
-.form-group {
-  margin-bottom: 18px;
-}
-
-.form-group label {
-  display: block;
-  font-weight: 600;
-  margin: 16px 0 6px;
-  color: var(--text);
-}
-
-.form-control {
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-sizing: border-box;
-  font: inherit;
-  background: white;
-}
-
-.form-control:focus {
-  border-color: var(--purple);
-  outline: none;
-  box-shadow: 0 0 0 3px var(--purple-light);
-}
-
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-  background: white;
-  border-radius: 24px;
-  overflow: hidden;
-}
-
-.admin-table th,
-.admin-table td {
-  padding: 16px;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-
-.admin-table th {
-  background-color: var(--background);
-  font-weight: 700;
-  color: var(--text);
-}
-
-/* 8. BUTTONS, LOADING, AND ERROR MESSAGES */
+/* 7. BUTTONS, LOADING, AND ERROR MESSAGES */
 .btn-primary, .submit-btn {
   background-color: var(--text);
   color: white;

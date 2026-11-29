@@ -8,7 +8,7 @@ import FlashcardListPage from "./pages/FlashcardListPage";
 import FlashcardDeckListPage from "./pages/FlashcardDeckListPage";
 import FlashcardDeckDetailPage from "./pages/FlashcardDeckDetailPage";
 import { TakeQuizPage } from "./pages/TakeQuizPage";
-import { QuizResultPage } from "./pages/QuizResultPage"; // <-- 1. Legg til import her
+import { QuizResultPage } from "./pages/QuizResultPage";
 import { QuizSolutionPage } from './pages/QuizSolutionPage';
 import StudyNoteListPage from "./pages/StudyNoteListPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -47,7 +47,7 @@ function App() {
             }
           />
           
-          {/* 2. Legg til denne ruten for resultatsiden */}
+          {/* Shows the result of a quiz attempt */}
           <Route
             path="/quiz/:id/result"
             element={
@@ -57,7 +57,7 @@ function App() {
             }
           />
 
-          {/* Redirect users without a token to the login page */}
+          {/* The pages below require a valid session */}
           <Route
             path="/flashcards"
             element={

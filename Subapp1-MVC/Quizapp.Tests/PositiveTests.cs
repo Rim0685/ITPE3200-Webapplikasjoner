@@ -190,7 +190,7 @@ public class PositiveTests
             DeckId = deck.FlashcardDeckId
         };
 
-        // Act Add the flashcard to the deck and save it.
+        // Act: Add the flashcard to the deck and save it.
         db.Flashcards.Add(flashcard);
         await db.SaveChangesAsync();
 
@@ -223,7 +223,7 @@ public class PositiveTests
             UserId = "test-user"
         };
 
-        // Act: Call the Create-metoden
+        // Act: Call the Create-method
         var result = await repository.Create(note);
 
         // Assert: Verifies that the notes were created and saved
