@@ -35,7 +35,16 @@
             quizapp
         </a>
 
-        <div>
+        @* On narrow screens the links are hidden behind this button. *@
+        <button type="button"
+                id="nav-toggle"
+                class="btn btn-light nav-toggle"
+                aria-expanded="false"
+                aria-controls="nav-links">
+            Menu
+        </button>
+
+        <div id="nav-links" class="nav-links">
             <a asp-controller="Home" asp-action="Index" class="@Active("Home")" aria-current="@Page("Home")">Home</a>
             <a asp-controller="Quiz" asp-action="Index" class="@Active("Quiz")" aria-current="@Page("Quiz")">Quizzes</a>
             <a asp-controller="Flashcard" asp-action="Index" class="@Active("Flashcard")" aria-current="@Page("Flashcard")">Flashcards</a>
@@ -49,6 +58,17 @@
     <main class="container">
         @RenderBody()
     </main>
+
+    @* Opens and closes the menu on narrow screens. *@
+    <script>
+        const navToggle = document.getElementById("nav-toggle");
+        const navLinks = document.getElementById("nav-links");
+
+        navToggle.addEventListener("click", function () {
+            const isOpen = navLinks.classList.toggle("open");
+            navToggle.setAttribute("aria-expanded", isOpen);
+        });
+    </script>
 
     @* Loads jQuery before page-specific validation scripts. *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
