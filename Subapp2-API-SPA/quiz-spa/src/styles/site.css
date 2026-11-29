@@ -457,14 +457,14 @@ label.notes-search:focus-within {
     min-height: 260px;
     display: flex;
     flex-direction: column;
-    allign-items: center;
+    align-items: center;
     justify-content: center;
     text-align: center;
 }
 
 .study-card .study-question {
     max-width: 100px;
-    overFlow-wrap: anywhere;
+    overflow-wrap: anywhere;
 }
 
 .flashcard-study .btn:disabled {
@@ -475,7 +475,7 @@ label.notes-search:focus-within {
 .study-card .pill,
 .study-card .btn {
     width: auto;
-    align-self: center;;
+    align-self: center;
 }
 
 .study-card .study-question {
@@ -501,3 +501,26 @@ input[type=date] { width: 100%; box-sizing: border-box; padding: 14px 16px;
 
 /* Study note details: keeps the line breaks the user typed */
 .note-full-content { white-space: pre-wrap; }
+
+/* Navigation on narrow windows: the links collapse behind a "Menu" button */
+.nav .nav-toggle { display: none; }
+
+@media (max-width: 800px) {
+    .nav { align-items: center; }
+    .nav .nav-toggle { display: inline-block; padding: 8px 16px; margin: 0; }
+
+    .nav .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding-top: 8px;
+    }
+    .nav .nav-links.open { display: flex; }
+
+    .nav .nav-links a { padding: 10px 12px; }
+    .nav .nav-links .btn { margin: 8px 0 0; }
+    .nav .nav-links form { margin: 8px 0 0; }
+    .nav .nav-links form .btn { width: 100%; margin: 0; }
+}

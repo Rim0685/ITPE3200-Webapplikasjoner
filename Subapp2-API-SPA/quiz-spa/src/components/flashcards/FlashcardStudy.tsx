@@ -4,9 +4,15 @@ import type { Flashcard } from "../../types/flashcards";
 interface FlashcardStudyProps {
     flashcards: Flashcard[];
     onClose: () => void;
+    // Text on the back button, e.g. "Back to deck"
+    closeLabel?: string;
 }
 
-function FlashcardStudy({ flashcards, onClose }: FlashcardStudyProps) {
+function FlashcardStudy({
+    flashcards,
+    onClose,
+    closeLabel = "Back to list"
+}: FlashcardStudyProps) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [showAnswer, setShowAnswer] = useState(false);
 
@@ -14,7 +20,9 @@ function FlashcardStudy({ flashcards, onClose }: FlashcardStudyProps) {
         return (
             <div>
                 <p>No flashcards to study.</p>
-                <button onClick={onClose}>Back to List</button>
+                <button className="btn btn-light" onClick={onClose}>
+                    {closeLabel}
+                </button>
             </div>
         );
     }
@@ -53,12 +61,12 @@ function FlashcardStudy({ flashcards, onClose }: FlashcardStudyProps) {
                 <span className="pill">
                     {showAnswer ? "Answer" : "Question"}
                 </span>
-                
+
                 <h2 className="study-question">
                     {showAnswer ? currentCard.back : currentCard.front}
                 </h2>
 
-                <button 
+                <button
                     className="btn btn-light"
                     onClick={() => setShowAnswer(!showAnswer)}
                 >
@@ -86,7 +94,7 @@ function FlashcardStudy({ flashcards, onClose }: FlashcardStudyProps) {
 
             <p>
                 <button className="btn btn-light" onClick={onClose}>
-                    Back to list
+                    {closeLabel}
                 </button>
             </p>
         </div>
